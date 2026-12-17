@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel — Luxury Flight & Tour Booking (TH / EN / 中文)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts supporting Thai, Latin, and Simplified Chinese -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimson: {
+              dark: '#4A0408',
+              DEFAULT: '#7A0C12',
+              light: '#9E141C',
+              soft: '#FBECEE'
+            },
+            gold: {
+              dark: '#A67C00',
+              DEFAULT: '#D4AF37',
+              light: '#F3E5AB',
+              pale: '#FCF7E6'
+            },
+            ivory: '#FAF7F2'
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'Noto Sans Thai', 'Noto Sans SC', 'serif'],
+            sans: ['Inter', 'Noto Sans Thai', 'Noto Sans SC', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', 'Noto Sans SC', sans-serif;
+      background-color: #FAF7F2;
+      color: #2A1415;
+    }
+    .royal-gradient {
+      background: linear-gradient(135deg, #4A0408 0%, #7A0C12 52%, #520509 100%);
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 50%, #C59B27 100%);
+      color: #4A0408;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+      transition: all 0.2s ease;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.48);
+    }
+    .crimson-btn {
+      background: linear-gradient(135deg, #7A0C12 0%, #4A0408 100%);
+      color: #F3E5AB;
+      box-shadow: 0 4px 14px rgba(74, 4, 8, 0.3);
+      transition: all 0.2s ease;
+    }
+    .crimson-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .luxury-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 10px 28px rgba(74, 4, 8, 0.06);
+    }
+    /* Interactive Seat Map Styles */
+    .seat-btn {
+      transition: all 0.16s ease;
+    }
+    .seat-available {
+      background: #FFFFFF;
+      border: 1.5px solid #D4AF37;
+      color: #7A0C12;
+    }
+    .seat-available:hover {
+      background: #FCF7E6;
+      transform: scale(1.06);
+    }
+    .seat-occupied {
+      background: #E7DCDE;
+      border: 1.5px solid #C6ACB0;
+      color: #8C6D72;
+      cursor: not-allowed;
+    }
+    .seat-selected {
+      background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 100%);
+      border: 1.5px solid #7A0C12;
+      color: #4A0408;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.75);
+      transform: scale(1.08);
+      font-weight: 700;
+    }
+    /* Google Sheets Style Grid */
+    .sheet-grid th, .sheet-grid td {
+      border: 1px solid #D3CEC4;
+      padding: 8px 12px;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .sheet-grid thead th {
+      background: #E8F5E9;
+      color: #1B5E20;
+      font-weight: 700;
+    }
+    /* Perforated Boarding Pass Divider */
+    .boarding-perf {
+      border-left: 2px dashed rgba(212, 175, 55, 0.75);
+    }
+    @media (max-width: 767px) {
+      .boarding-perf {
+        border-left: none;
+        border-top: 2px dashed rgba(212, 175, 55, 0.75);
+      }
+    }
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .print-target {
+        box-shadow: none !important;
+        border: 1px solid #888 !important;
+        margin: 0 auto !important;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none no-print"></div>
+
+  <!-- Custom Destination Image Modal -->
+  <div id="image-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden border-2 border-gold shadow-2xl">
+      <div class="royal-gradient px-5 py-4 flex items-center justify-between text-gold-light">
+        <div>
+          <h3 id="modal-title" class="font-bold text-lg"></h3>
+          <p id="modal-subtitle" class="text-xs text-gold-pale/90 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeImageModal()" class="text-2xl leading-none hover:text-white px-2">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label id="modal-upload-label" class="block text-sm font-semibold text-crimson mb-1.5"></label>
+          <input id="modal-file-input" type="file" accept="image/*" class="w-full text-sm text-gray-700 border border-gold/60 rounded-xl p-2 bg-ivory cursor-pointer" />
+          <p id="modal-upload-hint" class="text-xs text-gray-500 mt-1"></p>
+        </div>
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-gold/40"></div>
+          <span id="modal-or" class="px-3 text-xs text-gray-400"></span>
+          <div class="flex-grow border-t border-gold/40"></div>
+        </div>
+        <div>
+          <label id="modal-url-label" class="block text-sm font-semibold text-crimson mb-1.5"></label>
+          <input id="modal-url-input" type="url" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 focus:outline-none focus:ring-2 focus:ring-gold" />
+        </div>
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <button id="modal-reset-btn" type="button" onclick="resetCityImage()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition"></button>
+          <div class="flex gap-2">
+            <button id="modal-cancel-btn" type="button" onclick="closeImageModal()" class="px-4 py-2 rounded-xl text-sm font-semibold border border-crimson/30 text-crimson hover:bg-gold-pale transition"></button>
+            <button id="modal-save-btn" type="button" onclick="saveCustomCityImage()" class="px-5 py-2 rounded-xl text-sm font-bold gold-btn"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header with Built-in 3-Language Switcher -->
+  <header class="royal-gradient text-white border-b-4 border-gold shadow-xl no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-light via-gold to-gold-dark p-[2px] shadow-lg flex-shrink-0">
+          <div class="w-full h-full rounded-[14px] bg-crimson-dark flex items-center justify-center">
+            <svg class="w-7 h-7 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 id="brand-title" class="text-xl sm:text-2xl font-display font-bold tracking-wide text-gold-light"></h1>
+          <p id="brand-subtitle" class="text-xs text-gold-pale/90 mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- Language Switcher + Quick Total -->
+      <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+        <!-- Live 3-Language Switcher -->
+        <div class="inline-flex items-center bg-crimson-dark/90 border border-gold/60 rounded-xl p-1 shadow-inner" role="group" aria-label="Language Switcher">
+          <button type="button" id="lang-btn-th" onclick="setLanguage('th')" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">ไทย</button>
+          <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">EN</button>
+          <button type="button" id="lang-btn-zh" onclick="setLanguage('zh')" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">中文</button>
+        </div>
+
+        <div class="flex items-center gap-3 bg-crimson-dark/70 border border-gold/45 rounded-xl px-4 py-2 text-xs sm:text-sm">
+          <div>
+            <span id="hdr-dest-lbl" class="text-gold-light/75"></span>
+            <strong id="hdr-dest-val" class="text-white ml-1"></strong>
+          </div>
+          <span class="text-gold/40">|</span>
+          <div>
+            <span id="hdr-total-lbl" class="text-gold-light/75"></span>
+            <strong id="hdr-total-val" class="text-gold-light text-base ml-1"></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Step Navigation Bar -->
+    <nav class="bg-crimson-dark/90 border-t border-gold/30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 overflow-x-auto no-scrollbar">
+        <div class="grid grid-cols-4 min-w-[640px] gap-2 py-2.5">
+          <button type="button" onclick="goToStep(1)" id="nav-step-1" class="step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <span class="step-badge w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">1</span>
+            <span id="nav-lbl-1" class="truncate"></span>
+          </button>
+          <button type="button" onclick="goToStep(2)" id="nav-step-2" class="step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <span class="step-badge w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">2</span>
+            <span id="nav-lbl-2" class="truncate"></span>
+          </button>
+          <button type="button" onclick="goToStep(3)" id="nav-step-3" class="step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <span class="step-badge w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">3</span>
+            <span id="nav-lbl-3" class="truncate"></span>
+          </button>
+          <button type="button" onclick="goToStep(4)" id="nav-step-4" class="step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <span class="step-badge w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">4</span>
+            <span id="nav-lbl-4" class="truncate"></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== STEP 1: DESTINATIONS ==================== -->
+    <section id="step-1" class="space-y-6">
+      <div class="luxury-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <span id="s1-badge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-gold-pale text-crimson border border-gold/60 mb-2"></span>
+          <h2 id="s1-title" class="text-xl sm:text-2xl font-display font-bold text-crimson-dark"></h2>
+          <p id="s1-desc" class="text-sm text-gray-600 mt-1"></p>
+        </div>
+        <div id="filter-bar" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="destinations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== STEP 2: PASSENGER INFO & SEAT MAP ==================== -->
+    <section id="step-2" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Passenger Details Form -->
+        <div class="lg:col-span-6 luxury-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-gold/30 pb-3">
+            <div>
+              <span id="s2-badge" class="text-xs font-bold text-gold-dark"></span>
+              <h2 id="s2-title" class="text-xl font-display font-bold text-crimson-dark"></h2>
+            </div>
+            <button id="s2-change-dest" type="button" onclick="goToStep(1)" class="text-xs font-semibold text-crimson underline hover:text-crimson-dark"></button>
+          </div>
+
+          <!-- Selected City Banner -->
+          <div class="bg-gold-pale border border-gold/60 rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div id="s2-city-lbl" class="text-xs text-crimson"></div>
+              <div id="s2-city-val" class="text-base font-bold text-crimson-dark"></div>
+            </div>
+            <div class="text-right">
+              <div id="s2-base-lbl" class="text-xs text-crimson"></div>
+              <div id="s2-base-val" class="text-base font-bold text-crimson"></div>
+            </div>
+          </div>
+
+          <!-- Trip Type Toggle -->
+          <div class="flex items-center gap-2">
+            <button type="button" id="trip-round" onclick="setTripType('round')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition"></button>
+            <button type="button" id="trip-oneway" onclick="setTripType('oneway')" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition"></button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label id="lbl-fullname" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <input id="in-fullname" type="text" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold" />
+            </div>
+            <div>
+              <label id="lbl-idcard" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <input id="in-idcard" type="text" maxlength="20" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold" />
+            </div>
+            <div>
+              <label id="lbl-passport" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <input id="in-passport" type="text" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold" />
+            </div>
+            <div>
+              <label id="lbl-phone" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <input id="in-phone" type="tel" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold" />
+            </div>
+            <div>
+              <label id="lbl-email" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <input id="in-email" type="email" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label id="lbl-address" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <input id="in-address" type="text" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold" />
+            </div>
+            <div>
+              <label id="lbl-depart" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <input id="in-depart" type="date" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold" />
+            </div>
+            <div id="return-date-wrap">
+              <label id="lbl-return" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <input id="in-return" type="date" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label id="lbl-cabin" class="block text-sm font-semibold text-crimson-dark mb-1"></label>
+              <select id="in-cabin" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-ivory focus:outline-none focus:ring-2 focus:ring-gold font-medium"></select>
+            </div>
+          </div>
+
+          <!-- Duration & Price Quick Strip -->
+          <div class="bg-gold-pale/70 border border-gold/50 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span><span id="lbl-duration"></span> <strong id="val-duration" class="text-crimson"></strong></span>
+            <span><span id="lbl-seats-count"></span> <strong id="val-seats-list" class="text-crimson-dark"></strong></span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button id="s2-back-btn" type="button" onclick="goToStep(1)" class="px-5 py-3 rounded-xl text-sm font-semibold border border-crimson/30 text-crimson hover:bg-gold-pale transition"></button>
+            <button id="s2-next-btn" type="button" onclick="validateAndGoPayment()" class="flex-grow py-3 rounded-xl text-sm sm:text-base font-bold crimson-btn"></button>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Airplane Seat Map (Rows 1-10, A-F) -->
+        <div class="lg:col-span-6 luxury-card rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+          <div class="border-b border-gold/30 pb-3">
+            <h2 id="seat-map-title" class="text-xl font-display font-bold text-crimson-dark"></h2>
+            <p id="seat-map-desc" class="text-xs text-gray-500 mt-0.5"></p>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-4 text-xs bg-gold-pale px-3.5 py-2.5 rounded-xl border border-gold/40">
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-gold bg-white inline-block"></span><span id="leg-avail"></span></span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-crimson bg-gold inline-block"></span><span id="leg-sel"></span></span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-[#C6ACB0] bg-[#E7DCDE] inline-block"></span><span id="leg-occ"></span></span>
+          </div>
+
+          <!-- Aircraft Fuselage -->
+          <div class="bg-ivory border-2 border-gold/50 rounded-t-[3.5rem] rounded-b-2xl p-4 sm:p-5 overflow-x-auto">
+            <div id="seat-cockpit" class="text-center text-xs font-bold text-crimson tracking-widest mb-3"></div>
+            <div class="min-w-[300px] space-y-1.5">
+              <!-- Column Headers -->
+              <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-gray-500 pb-1">
+                <div>A</div><div>B</div><div>C</div><div></div><div>D</div><div>E</div><div>F</div>
+              </div>
+              <div id="seat-rows-container" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Dynamic Pricing Card -->
+          <div class="mt-auto royal-gradient text-white rounded-2xl p-4 border border-gold space-y-1.5 text-sm">
+            <div class="flex justify-between text-gold-pale/85">
+              <span id="pr-base-lbl"></span>
+              <span id="pr-base-val"></span>
+            </div>
+            <div class="flex justify-between text-gold-pale/85">
+              <span id="pr-cabin-lbl"></span>
+              <span id="pr-cabin-val"></span>
+            </div>
+            <div class="flex justify-between text-gold-pale/85">
+              <span id="pr-days-lbl"></span>
+              <span id="pr-days-val"></span>
+            </div>
+            <div class="border-t border-gold/40 pt-2 flex justify-between items-center font-bold text-base">
+              <span id="pr-total-lbl" class="text-gold-light"></span>
+              <span id="pr-total-val" class="text-xl text-gold-light"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: PAYMENT ==================== -->
+    <section id="step-3" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: 4 Realistic Payment Methods -->
+        <div class="lg:col-span-8 luxury-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="border-b border-gold/30 pb-3">
+            <span id="s3-badge" class="text-xs font-bold text-gold-dark"></span>
+            <h2 id="s3-title" class="text-xl sm:text-2xl font-display font-bold text-crimson-dark"></h2>
+            <p id="s3-desc" class="text-sm text-gray-600 mt-0.5"></p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" onclick="selectPayment('qr')" data-pay="qr" class="pay-tab p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1">
+              <span class="text-xl">▣</span>
+              <span id="pay-lbl-qr" class="text-xs font-bold"></span>
+            </button>
+            <button type="button" onclick="selectPayment('card')" data-pay="card" class="pay-tab p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1">
+              <span class="text-xl">💳</span>
+              <span id="pay-lbl-card" class="text-xs font-bold"></span>
+            </button>
+            <button type="button" onclick="selectPayment('bank')" data-pay="bank" class="pay-tab p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1">
+              <span class="text-xl">🏦</span>
+              <span id="pay-lbl-bank" class="text-xs font-bold"></span>
+            </button>
+            <button type="button" onclick="selectPayment('wallet')" data-pay="wallet" class="pay-tab p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1">
+              <span class="text-xl">🧡</span>
+              <span id="pay-lbl-wallet" class="text-xs font-bold"></span>
+            </button>
+          </div>
+
+          <!-- 1) PromptPay / QR Code -->
+          <div id="pay-panel-qr" class="pay-panel bg-ivory border border-gold/50 rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-6">
+            <div class="bg-white p-3 rounded-2xl border-2 border-crimson shadow-md text-center flex-shrink-0">
+              <div id="qr-header-badge" class="bg-[#113566] text-white text-[11px] font-bold py-1 px-3 rounded-lg mb-2"></div>
+              <div id="payment-svg-qr" class="mx-auto w-40 h-40"></div>
+              <div class="text-[11px] text-gray-500 mt-2"><span id="qr-exp-lbl"></span> <strong id="qr-countdown" class="text-crimson">14:59</strong></div>
+            </div>
+            <div class="space-y-2 text-sm text-center sm:text-left">
+              <h3 id="qr-box-title" class="font-bold text-base text-crimson-dark"></h3>
+              <p class="text-gray-600"><span id="qr-merchant-lbl"></span> <strong id="qr-merchant-val"></strong></p>
+              <p class="text-gray-600"><span id="qr-id-lbl"></span> <strong>0105568001234</strong></p>
+              <div class="inline-block bg-gold-pale border border-gold px-4 py-2 rounded-xl">
+                <span id="qr-amt-lbl" class="text-xs text-gray-600"></span>
+                <strong id="qr-amt-val" class="text-lg text-crimson ml-1"></strong>
+              </div>
+              <p id="qr-hint" class="text-xs text-emerald-700"></p>
+            </div>
+          </div>
+
+          <!-- 2) Credit / Debit Card with Animated Preview -->
+          <div id="pay-panel-card" class="pay-panel hidden bg-ivory border border-gold/50 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+            <div class="royal-gradient text-white rounded-2xl p-5 border-2 border-gold shadow-xl space-y-5">
+              <div class="flex justify-between items-center">
+                <span id="card-brand-lbl" class="text-xs uppercase tracking-widest text-gold-light font-semibold"></span>
+                <span class="text-lg">✦</span>
+              </div>
+              <div id="preview-card-num" class="font-mono text-lg tracking-widest">•••• •••• •••• ••••</div>
+              <div class="flex justify-between items-end text-xs">
+                <div>
+                  <div id="preview-holder-lbl" class="text-gold-pale/70 text-[10px]"></div>
+                  <div id="preview-card-holder" class="font-semibold uppercase tracking-wide">TRAVEL GUEST</div>
+                </div>
+                <div class="text-right">
+                  <div id="preview-exp-lbl" class="text-gold-pale/70 text-[10px]"></div>
+                  <div id="preview-card-exp" class="font-semibold">MM/YY</div>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label id="card-num-lbl" class="block text-xs font-semibold text-crimson-dark mb-1"></label>
+                <input id="in-card-num" type="text" maxlength="19" placeholder="4532 8890 1234 5678" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-white focus:outline-none focus:ring-2 focus:ring-gold" />
+              </div>
+              <div>
+                <label id="card-holder-lbl" class="block text-xs font-semibold text-crimson-dark mb-1"></label>
+                <input id="in-card-holder" type="text" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-white focus:outline-none focus:ring-2 focus:ring-gold" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label id="card-exp-lbl" class="block text-xs font-semibold text-crimson-dark mb-1"></label>
+                  <input id="in-card-exp" type="text" maxlength="5" placeholder="08/29" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-white focus:outline-none focus:ring-2 focus:ring-gold" />
+                </div>
+                <div>
+                  <label id="card-cvv-lbl" class="block text-xs font-semibold text-crimson-dark mb-1"></label>
+                  <input id="in-card-cvv" type="password" maxlength="4" placeholder="•••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/60 bg-white focus:outline-none focus:ring-2 focus:ring-gold" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) Mobile Banking -->
+          <div id="pay-panel-bank" class="pay-panel hidden bg-ivory border border-gold/50 rounded-2xl p-5 space-y-4">
+            <h3 id="bank-title" class="font-bold text-base text-crimson-dark"></h3>
+            <div id="bank-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <p id="bank-hint" class="text-xs text-emerald-700"></p>
+          </div>
+
+          <!-- 4) TrueMoney Wallet -->
+          <div id="pay-panel-wallet" class="pay-panel hidden bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-300 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-400 text-white font-bold flex items-center justify-center shadow">TM</div>
+              <div>
+                <h3 id="wallet-title" class="font-bold text-base text-orange-700"></h3>
+                <p id="wallet-desc" class="text-xs text-orange-800/80"></p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+              <div>
+                <label id="wallet-phone-lbl" class="block text-xs font-semibold text-orange-900 mb-1"></label>
+                <input id="in-wallet-phone" type="tel" maxlength="15" placeholder="081-234-5678" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-orange-300 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              </div>
+              <div>
+                <label id="wallet-otp-lbl" class="block text-xs font-semibold text-orange-900 mb-1"></label>
+                <input id="in-wallet-otp" type="text" maxlength="6" placeholder="123456" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-orange-300 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button id="s3-back-btn" type="button" onclick="goToStep(2)" class="px-5 py-3 rounded-xl text-sm font-semibold border border-crimson/30 text-crimson hover:bg-gold-pale transition"></button>
+            <button id="s3-confirm-btn" type="button" onclick="confirmAndIssue()" class="flex-grow py-3.5 px-6 rounded-xl text-base font-bold gold-btn"></button>
+          </div>
+        </div>
+
+        <!-- Right: Order Summary Sidebar -->
+        <div class="lg:col-span-4 luxury-card rounded-2xl overflow-hidden h-fit">
+          <div class="relative h-44 bg-crimson-dark">
+            <img id="sum-city-img" src="" alt="" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+            <div class="absolute bottom-3 left-4 right-4 text-white">
+              <div id="sum-country" class="text-xs text-gold-light font-semibold"></div>
+              <div id="sum-city" class="text-2xl font-display font-bold"></div>
+            </div>
+          </div>
+          <div class="p-5 space-y-2.5 text-sm">
+            <h3 id="sum-title" class="font-bold text-lg text-crimson-dark border-b border-gold/30 pb-2"></h3>
+            <div class="flex justify-between gap-2"><span id="sum-lbl-dates" class="text-gray-500"></span><strong id="sum-val-dates" class="text-right"></strong></div>
+            <div class="flex justify-between gap-2"><span id="sum-lbl-days" class="text-gray-500"></span><strong id="sum-val-days" class="text-right"></strong></div>
+            <div class="flex justify-between gap-2"><span id="sum-lbl-cabin" class="text-gray-500"></span><strong id="sum-val-cabin" class="text-right text-crimson"></strong></div>
+            <div class="flex justify-between gap-2"><span id="sum-lbl-seats" class="text-gray-500"></span><strong id="sum-val-seats" class="text-right text-crimson-dark"></strong></div>
+            <div class="royal-gradient text-gold-light rounded-xl p-3.5 flex justify-between items-center mt-3">
+              <span id="sum-lbl-total" class="font-semibold"></span>
+              <span id="sum-val-total" class="font-bold text-2xl"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: RECEIPT, TICKETS & GOOGLE SHEETS ==================== -->
+    <section id="step-4" class="hidden space-y-5">
+      <div class="luxury-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="switchDocView('receipt')" id="doc-tab-receipt" class="doc-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border"></button>
+          <button type="button" onclick="switchDocView('boarding')" id="doc-tab-boarding" class="doc-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border"></button>
+          <button type="button" onclick="switchDocView('mobile')" id="doc-tab-mobile" class="doc-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border"></button>
+          <button type="button" onclick="switchDocView('sheet')" id="doc-tab-sheet" class="doc-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border"></button>
+        </div>
+        <button id="print-btn" type="button" onclick="window.print()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold crimson-btn"></button>
+      </div>
+
+      <!-- a) Official Receipt -->
+      <div id="doc-view-receipt" class="doc-view print-target luxury-card rounded-2xl p-6 sm:p-8 max-w-3xl mx-auto space-y-5 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-gold pb-4 gap-3">
+          <div>
+            <h2 id="rc-title" class="text-2xl font-display font-bold text-crimson-dark"></h2>
+            <p id="rc-company" class="text-sm text-gray-600 mt-0.5"></p>
+          </div>
+          <div class="bg-gold-pale border border-gold rounded-xl px-4 py-2.5 sm:text-right">
+            <div id="rc-ref-lbl" class="text-xs text-crimson"></div>
+            <div id="rc-ref-val" class="font-bold text-base text-crimson-dark"></div>
+            <div id="rc-date-val" class="text-xs text-gray-600"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-ivory p-4 rounded-xl border border-gold/40">
+          <div><span id="rc-l-name" class="text-gray-500"></span> <strong id="rc-v-name" class="text-crimson-dark"></strong></div>
+          <div><span id="rc-l-id" class="text-gray-500"></span> <strong id="rc-v-id"></strong></div>
+          <div><span id="rc-l-pass" class="text-gray-500"></span> <strong id="rc-v-pass"></strong></div>
+          <div><span id="rc-l-phone" class="text-gray-500"></span> <strong id="rc-v-phone"></strong></div>
+          <div><span id="rc-l-email" class="text-gray-500"></span> <strong id="rc-v-email"></strong></div>
+          <div><span id="rc-l-pay" class="text-gray-500"></span> <strong id="rc-v-pay" class="text-crimson"></strong></div>
+          <div class="sm:col-span-2"><span id="rc-l-addr" class="text-gray-500"></span> <span id="rc-v-addr"></span></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-crimson text-gold-light">
+                <th id="rc-th-item" class="text-left p-3 rounded-tl-xl"></th>
+                <th id="rc-th-detail" class="text-center p-3"></th>
+                <th id="rc-th-amt" class="text-right p-3 rounded-tr-xl"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gold/30">
+              <tr>
+                <td id="rc-row1-item" class="p-3 font-medium"></td>
+                <td id="rc-row1-detail" class="p-3 text-center text-gray-600"></td>
+                <td id="rc-row1-amt" class="p-3 text-right"></td>
+              </tr>
+              <tr>
+                <td id="rc-row2-item" class="p-3 font-medium"></td>
+                <td id="rc-row2-detail" class="p-3 text-center text-gray-600"></td>
+                <td id="rc-row2-amt" class="p-3 text-right"></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-gold-pale font-bold text-crimson-dark text-base">
+                <td id="rc-tot-lbl" colspan="2" class="p-3 rounded-bl-xl"></td>
+                <td id="rc-tot-amt" class="p-3 text-right rounded-br-xl"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <span id="rc-paid-stamp" class="inline-block px-4 py-1.5 rounded-full border-2 border-emerald-600 text-emerald-700 font-bold text-xs tracking-widest uppercase"></span>
+          <span id="rc-thanks" class="text-xs text-gray-500"></span>
+        </div>
+      </div>
+
+      <!-- b) Printable Boarding Pass -->
+      <div id="doc-view-boarding" class="doc-view hidden print-target max-w-4xl mx-auto">
+        <div class="bg-white rounded-2xl overflow-hidden border-2 border-gold shadow-2xl flex flex-col md:flex-row">
+          <div class="flex-grow">
+            <div class="royal-gradient px-6 py-4 flex items-center justify-between text-white border-b-2 border-gold">
+              <div>
+                <div id="bp-badge" class="text-xs text-gold-light tracking-widest uppercase"></div>
+                <div class="text-xl font-display font-bold">Travel</div>
+              </div>
+              <div class="text-right">
+                <div id="bp-l-cabin" class="text-[11px] text-gold-pale/80"></div>
+                <div id="bp-v-cabin" class="font-bold text-gold-light"></div>
+              </div>
+            </div>
+            <div class="p-6 space-y-5">
+              <div class="flex items-center justify-between gap-4 border-b border-dashed border-gold/60 pb-4">
+                <div>
+                  <div id="bp-l-from" class="text-xs text-gray-500"></div>
+                  <div class="text-2xl font-display font-bold text-crimson-dark">BKK</div>
+                  <div id="bp-v-gate" class="text-xs text-gray-500"></div>
+                </div>
+                <div class="flex-grow text-center">
+                  <div class="text-xs font-bold text-gold-dark mb-1">TR-888</div>
+                  <div class="flex items-center gap-2 text-crimson">
+                    <span class="h-px flex-grow bg-gold"></span>
+                    <span>✈</span>
+                    <span class="h-px flex-grow bg-gold"></span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div id="bp-l-to" class="text-xs text-gray-500"></div>
+                  <div id="bp-v-city" class="text-2xl font-display font-bold text-crimson-dark"></div>
+                  <div id="bp-v-country" class="text-xs text-gray-500"></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                <div><div id="bp-l-name" class="text-xs text-gray-500"></div><div id="bp-v-name" class="font-bold text-crimson-dark truncate"></div></div>
+                <div><div id="bp-l-ref" class="text-xs text-gray-500"></div><div id="bp-v-ref" class="font-bold text-crimson"></div></div>
+                <div><div id="bp-l-date" class="text-xs text-gray-500"></div><div id="bp-v-date" class="font-bold"></div></div>
+                <div><div id="bp-l-seat" class="text-xs text-gray-500"></div><div id="bp-v-seat" class="font-bold text-lg text-crimson"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="md:w-56 bg-gold-pale boarding-perf p-5 flex flex-col justify-between items-center text-center">
+            <div class="w-full space-y-2">
+              <div id="bp-stub-title" class="text-xs font-bold text-crimson-dark border-b border-gold/50 pb-2"></div>
+              <div id="bp-stub-ref-lbl" class="text-[11px] text-gray-500"></div>
+              <div id="bp-stub-ref-val" class="font-bold text-crimson text-base"></div>
+              <div id="bp-stub-seat-lbl" class="text-[11px] text-gray-500"></div>
+              <div id="bp-stub-seat-val" class="font-bold text-crimson-dark text-xl"></div>
+            </div>
+            <div class="w-full mt-4 bg-white p-2 rounded-lg border border-gold/50">
+              <svg viewBox="0 0 180 40" class="w-full h-9">
+                <rect x="2" y="2" width="3" height="36" fill="#2A1415"/><rect x="8" y="2" width="2" height="36" fill="#2A1415"/>
+                <rect x="13" y="2" width="5" height="36" fill="#2A1415"/><rect x="22" y="2" width="2" height="36" fill="#2A1415"/>
+                <rect x="28" y="2" width="4" height="36" fill="#2A1415"/><rect x="36" y="2" width="2" height="36" fill="#2A1415"/>
+                <rect x="42" y="2" width="6" height="36" fill="#2A1415"/><rect x="52" y="2" width="2" height="36" fill="#2A1415"/>
+                <rect x="58" y="2" width="4" height="36" fill="#2A1415"/><rect x="66" y="2" width="3" height="36" fill="#2A1415"/>
+                <rect x="74" y="2" width="5" height="36" fill="#2A1415"/><rect x="84" y="2" width="2" height="36" fill="#2A1415"/>
+                <rect x="90" y="2" width="4" height="36" fill="#2A1415"/><rect x="98" y="2" width="2" height="36" fill="#2A1415"/>
+                <rect x="104" y="2" width="6" height="36" fill="#2A1415"/><rect x="115" y="2" width="3" height="36" fill="#2A1415"/>
+                <rect x="122" y="2" width="2" height="36" fill="#2A1415"/><rect x="128" y="2" width="5" height="36" fill="#2A1415"/>
+                <rect x="137" y="2" width="3" height="36" fill="#2A1415"/><rect x="145" y="2" width="4" height="36" fill="#2A1415"/>
+                <rect x="154" y="2" width="2" height="36" fill="#2A1415"/><rect x="160" y="2" width="5" height="36" fill="#2A1415"/>
+                <rect x="169" y="2" width="3" height="36" fill="#2A1415"/><rect x="175" y="2" width="2" height="36" fill="#2A1415"/>
+              </svg>
+              <div class="text-[10px] text-gray-500 mt-1">08:30</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- c) Mobile E-Ticket -->
+      <div id="doc-view-mobile" class="doc-view hidden print-target max-w-sm mx-auto">
+        <div class="bg-white rounded-[2rem] overflow-hidden border-4 border-crimson-dark shadow-2xl">
+          <div class="royal-gradient p-5 text-center border-b-2 border-gold">
+            <div id="mb-badge" class="text-xs text-gold-light uppercase tracking-widest"></div>
+            <div class="text-lg font-display font-bold text-white mt-0.5">Travel</div>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="flex items-center justify-between bg-gold-pale border border-gold/60 p-3 rounded-xl">
+              <div>
+                <div id="mb-l-ref" class="text-[11px] text-gray-500"></div>
+                <div id="mb-v-ref" class="font-bold text-crimson-dark"></div>
+              </div>
+              <span id="mb-status" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"></span>
+            </div>
+            <div class="text-center py-1">
+              <div class="text-xl font-display font-bold text-crimson-dark">BKK ✈ <span id="mb-v-city"></span></div>
+              <div id="mb-v-dates" class="text-xs text-gray-600 mt-1"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs bg-ivory p-3.5 rounded-xl border border-gold/40">
+              <div><span id="mb-l-name" class="text-gray-500 block"></span><strong id="mb-v-name" class="text-sm text-crimson-dark"></strong></div>
+              <div><span id="mb-l-seat" class="text-gray-500 block"></span><strong id="mb-v-seat" class="text-sm text-crimson"></strong></div>
+              <div><span id="mb-l-pass" class="text-gray-500 block"></span><strong id="mb-v-pass" class="text-sm"></strong></div>
+              <div><span id="mb-l-gate" class="text-gray-500 block"></span><strong class="text-sm">G7 • 08:30</strong></div>
+            </div>
+            <div class="text-center pt-1">
+              <div id="mobile-svg-qr" class="mx-auto w-36 h-36 border border-gold/50 rounded-xl p-1 bg-white"></div>
+              <p id="mb-hint" class="text-[11px] text-gray-500 mt-2"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- d) Google Sheets-style Data Table -->
+      <div id="doc-view-sheet" class="doc-view hidden print-target luxury-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 bg-[#E8F5E9] border-b border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 id="sheet-title" class="font-bold text-lg text-[#1B5E20]"></h3>
+            <p id="sheet-desc" class="text-xs text-emerald-800 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button id="sheet-copy-btn" type="button" onclick="copySheetTSV()" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-[#1B5E20] border border-emerald-400 hover:bg-emerald-50 transition"></button>
+            <button id="sheet-csv-btn" type="button" onclick="exportSheetCSV()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1B5E20] text-white hover:bg-emerald-900 transition shadow"></button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full sheet-grid border-collapse">
+            <thead id="sheet-thead"></thead>
+            <tbody id="sheet-tbody" class="bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-crimson-dark text-gold-pale/80 border-t-2 border-gold py-5 px-4 text-center text-xs mt-10 no-print">
+    <p class="font-display text-gold-light font-bold text-sm mb-1">Travel</p>
+    <p id="footer-copy"></p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE 3-LANGUAGE DICTIONARY (TH / EN / ZH)
+    // =========================================================================
+    const i18n = {
+      th: {
+        brandTitle: 'Travel — ท่องเที่ยวเหนือระดับ',
+        brandSubtitle: 'ระบบจองทัวร์และตั๋วเครื่องบิน 3 ภาษา • จีน • เกาหลีใต้ • ญี่ปุ่น • ไทย',
+        hdrDest: 'ปลายทาง:',
+        hdrTotal: 'ยอดรวม:',
+        nav: ['เลือกที่เที่ยว', 'กรอกข้อมูล & ที่นั่ง', 'ชำระเงิน', 'ใบเสร็จ ตั๋ว & ตาราง'],
+        s1Badge: 'ขั้นตอนที่ 1 จาก 4 • ภาพทิวทัศน์จริง 100%',
+        s1Title: 'เลือกจุดหมายปลายทางในฝัน',
+        s1Desc: 'รวม 7 เมืองใหญ่ของจีน (พร้อมเกร็ดดาราและมณฑล), เกาหลีใต้, ญี่ปุ่น และไทย กด "เปลี่ยนรูปภาพ" เพื่ออัปโหลดรูปหรือวางลิงก์เองได้ทันที',
+        filters: { all: 'ทั้งหมด (11)', cn: 'จีน (7 เมืองใหญ่)', kr: 'เกาหลีใต้', jp: 'ญี่ปุ่น', th: 'ไทย (ทะเล & เหนือ)' },
+        changeImg: 'เปลี่ยนรูปภาพ',
+        basePriceLbl: 'ราคาเริ่มต้น',
+        chooseBtn: 'เลือกเมืองนี้',
+        chosenBtn: 'เลือกแล้ว',
+        modalTitle: 'เปลี่ยนรูปภาพสถานที่ท่องเที่ยว',
+        modalUpload: 'วิธีที่ 1: อัปโหลดรูปภาพจากเครื่อง',
+        modalUploadHint: 'รองรับไฟล์ JPG, PNG, WEBP แนะนำภาพทิวทัศน์แนวนอน',
+        modalOr: 'หรือ',
+        modalUrl: 'วิธีที่ 2: วางลิงก์รูปภาพโดยตรง (URL)',
+        modalUrlPh: 'https://example.com/city-landmark.jpg',
+        modalReset: 'คืนค่าเริ่มต้น',
+        modalCancel: 'ยกเลิก',
+        modalSave: 'บันทึกรูปภาพ',
+        s2Badge: 'ขั้นตอนที่ 2 จาก 4',
+        s2Title: 'ข้อมูลผู้เดินทาง',
+        s2ChangeDest: 'เปลี่ยนเมืองที่เลือก',
+        s2CityLbl: 'เมืองที่เลือก',
+        s2BaseLbl: 'ราคาแพ็กเกจเริ่มต้น',
+        tripRound: 'ไป-กลับ (Round-Trip)',
+        tripOneway: 'เที่ยวเดียว (One-Way)',
+        lblFullname: 'ชื่อ-นามสกุล *', phFullname: 'เช่น นายสมชาย ใจดี',
+        lblIdcard: 'เลขบัตรประจำตัวประชาชน *', phIdcard: '1234567890123',
+        lblPassport: 'เลขพาสปอร์ต / วีซ่า *', phPassport: 'AA1234567',
+        lblPhone: 'เบอร์โทรศัพท์ *', phPhone: '0812345678',
+        lblEmail: 'อีเมล *', phEmail: 'somchai@example.com',
+        lblAddress: 'ที่อยู่ปัจจุบัน *', phAddress: 'บ้านเลขที่ ถนน เขต จังหวัด รหัสไปรษณีย์',
+        lblDepart: 'วันที่เดินทางไป *',
+        lblReturn: 'วันที่เดินทางกลับ *',
+        lblCabin: 'ชั้นโดยสาร',
+        cabins: { economy: 'ชั้นประหยัด (ราคาปกติ)', business: 'ชั้นธุรกิจ (+4,800 บาท/ที่นั่ง)', first: 'ชั้นหนึ่ง (+9,500 บาท/ที่นั่ง)' },
+        cabinShort: { economy: 'ชั้นประหยัด', business: 'ชั้นธุรกิจ', first: 'ชั้นหนึ่ง' },
+        lblDuration: 'ระยะเวลา:',
+        daysUnit: 'วัน', nightsUnit: 'คืน',
+        lblSeatsCount: 'ที่นั่งที่เลือก:',
+        s2Back: '← ย้อนกลับ',
+        s2Next: 'บันทึกและไปหน้าชำระเงิน →',
+        seatMapTitle: 'ผังเลือกที่นั่งเครื่องบิน (แถว 1–10)',
+        seatMapDesc: 'กดเลือกที่นั่งว่าง (สีขาวขอบทอง) เพื่อสำรองหรือยกเลิกที่นั่งได้หลายคน',
+        legAvail: 'ว่าง', legSel: 'เลือกอยู่', legOcc: 'จองแล้ว',
+        seatCockpit: '▲ ส่วนหัวเครื่องบิน (ห้องนักบิน) ▲',
+        prBase: 'ราคาฐานรวมตามจำนวนที่นั่ง',
+        prCabin: 'ค่าอัปเกรดชั้นโดยสาร',
+        prDays: 'ค่าวันเดินทางเพิ่มเติม',
+        prTotal: 'ยอดชำระสุทธิ',
+        s3Badge: 'ขั้นตอนที่ 3 จาก 4',
+        s3Title: 'เลือกช่องทางการชำระเงิน',
+        s3Desc: 'รองรับ 4 ช่องทางเสมือนจริง พร้อมคำนวณสกุลเงินบาท (฿) อัตโนมัติ',
+        payLabels: { qr: 'พร้อมเพย์ QR', card: 'บัตรเครดิต/เดบิต', bank: 'โมบายแบงก์กิ้ง', wallet: 'ทรูมันนี่ วอลเล็ท' },
+        qrHeader: 'พร้อมเพย์ (PromptPay)',
+        qrExp: 'หมดอายุใน',
+        qrBoxTitle: 'สแกนคิวอาร์โค้ดเพื่อชำระเงิน',
+        qrMerchantLbl: 'ชื่อบัญชี:', qrMerchantVal: 'บริษัท ทราเวล จำกัด',
+        qrIdLbl: 'รหัสพร้อมเพย์:', qrAmtLbl: 'ยอดที่ต้องชำระ:',
+        qrHint: '✓ สแกนได้ทุกแอปธนาคาร จากนั้นกดปุ่มยืนยันด้านล่าง',
+        cardBrand: 'บัตรทองรอยัลโกลด์',
+        prevHolderLbl: 'ชื่อผู้ถือบัตร', prevExpLbl: 'วันหมดอายุ',
+        cardNumLbl: 'หมายเลขบัตร (16 หลัก)', cardHolderLbl: 'ชื่อผู้ถือบัตร',
+        cardExpLbl: 'วันหมดอายุ (ดด/ปป)', cardCvvLbl: 'รหัส CVV',
+        bankTitle: 'เลือกธนาคารสำหรับโอนผ่านแอปมือถือ',
+        bankHint: '✓ หลังเลือกธนาคารแล้ว กดปุ่มยืนยันเพื่อจำลองการชำระเงินและออกตั๋ว',
+        walletTitle: 'ทรูมันนี่ วอลเล็ท',
+        walletDesc: 'กรอกเบอร์โทรศัพท์และรหัสยืนยันเพื่อชำระเงินผ่านวอลเล็ท',
+        walletPhoneLbl: 'เบอร์โทรศัพท์ทรูมันนี่', walletOtpLbl: 'รหัสยืนยัน (จำลอง)',
+        s3Back: '← แก้ไขข้อมูล',
+        s3Confirm: '✓ ยืนยันการชำระเงินและออกตั๋ว',
+        sumTitle: 'สรุปรายการจอง',
+        sumDates: 'วันเดินทาง:', sumDays: 'ระยะเวลา:', sumCabin: 'ชั้นโดยสาร:', sumSeats: 'ที่นั่ง:', sumTotal: 'ยอดสุทธิ',
+        docTabs: { receipt: '1. ใบเสร็จรับเงิน', boarding: '2. ตั๋วเครื่องบินจริง', mobile: '3. ตั๋วอิเล็กทรอนิกส์', sheet: '4. ตาราง Google Sheets' },
+        printBtn: '🖨️ พิมพ์ / บันทึก PDF',
+        rcTitle: 'ใบเสร็จรับเงินอย่างเป็นทางการ',
+        rcCompany: 'บริษัท ทราเวล จำกัด • เลขผู้เสียภาษี 0105568001234',
+        rcRefLbl: 'รหัสการจอง', rcDatePrefix: 'วันที่ออก:',
+        rcLName: 'ผู้เดินทาง:', rcLId: 'บัตรประชาชน:', rcLPass: 'พาสปอร์ต/วีซ่า:', rcLPhone: 'โทรศัพท์:', rcLEmail: 'อีเมล:', rcLPay: 'วิธีชำระ:', rcLAddr: 'ที่อยู่:',
+        rcThItem: 'รายการ', rcThDetail: 'รายละเอียด', rcThAmt: 'จำนวนเงิน',
+        rcRow1: 'แพ็กเกจท่องเที่ยวและตั๋วเครื่องบิน', rcRow2: 'ค่าอัปเกรดชั้นโดยสารและวันเพิ่ม',
+        rcTotLbl: 'ยอดชำระรวมทั้งสิ้น', rcPaidStamp: 'ชำระเงินเรียบร้อยแล้ว', rcThanks: 'ขอให้เดินทางโดยสวัสดิภาพ',
+        bpBadge: 'บัตรขึ้นเครื่อง (ตั๋วจริง)', bpCabin: 'ชั้นโดยสาร', bpFrom: 'ต้นทาง', bpTo: 'ปลายทาง', bpGate: 'ประตู G7',
+        bpName: 'ผู้โดยสาร', bpRef: 'รหัสจอง', bpDate: 'วันไป', bpSeat: 'ที่นั่ง',
+        bpStubTitle: 'หางบัตรขึ้นเครื่อง', bpStubRef: 'รหัสจอง', bpStubSeat: 'ที่นั่ง',
+        mbBadge: 'ตั๋วอิเล็กทรอนิกส์ (มือถือ)', mbRef: 'รหัสจอง', mbStatus: 'ยืนยันแล้ว',
+        mbName: 'ผู้โดยสาร', mbSeat: 'ที่นั่ง', mbPass: 'พาสปอร์ต', mbGate: 'ประตู', mbHint: 'แสดงคิวอาร์โค้ดนี้ต่อเจ้าหน้าที่ก่อนขึ้นเครื่อง',
+        sheetTitle: 'ตารางข้อมูลการจอง (สไตล์ Google Sheets)',
+        sheetDesc: 'แสดงข้อมูลตามภาษาที่เลือก สามารถคัดลอก (TSV) หรือส่งออกไฟล์ CSV ไปเปิดใน Google Sheets ได้ทันที',
+        sheetCopy: '📋 คัดลอกตาราง (TSV)', sheetCsv: '⬇ ส่งออก CSV',
+        sheetHeaders: ['รหัสจอง', 'ชื่อ-นามสกุล', 'บัตรประชาชน', 'พาสปอร์ต/วีซ่า', 'โทรศัพท์', 'อีเมล', 'ปลายทาง', 'วันไป', 'วันกลับ', 'วัน/คืน', 'ชั้นโดยสาร', 'ที่นั่ง', 'ยอดชำระ'],
+        footer: '© 2026 Travel — รองรับครบ 3 ภาษา (ไทย / อังกฤษ / จีน)',
+        toastFill: 'กรุณากรอกข้อมูลผู้เดินทางที่มีเครื่องหมาย * ให้ครบ และเลือกที่นั่งอย่างน้อย 1 ที่นั่ง',
+        toastSeatRemoved: 'ยกเลิกที่นั่งแล้ว',
+        toastSeatAdded: 'เลือกที่นั่งแล้ว',
+        toastPaid: 'ชำระเงินสำเร็จ! ออกใบเสร็จและตั๋วเรียบร้อยแล้ว',
+        toastCopied: 'คัดลอกตารางเรียบร้อย พร้อมวางใน Google Sheets',
+        toastCsv: 'ส่งออกไฟล์ CSV เรียบร้อยแล้ว',
+        toastImgUpdated: 'อัปเดตรูปภาพสถานที่ท่องเที่ยวเรียบร้อยแล้ว',
+        toastImgNeed: 'กรุณาอัปโหลดไฟล์หรือวางลิงก์รูปภาพก่อนบันทึก'
+      },
+      en: {
+        brandTitle: 'Travel — Luxury Journeys',
+        brandSubtitle: '3-Language Flight & Tour Booking • China • South Korea • Japan • Thailand',
+        hdrDest: 'Destination:',
+        hdrTotal: 'Total:',
+        nav: ['Destinations', 'Passenger Info & Seats', 'Payment', 'Receipt, Tickets & Sheets'],
+        s1Badge: 'Step 1 of 4 • 100% Real Scenic Photography',
+        s1Title: 'Choose Your Dream Destination',
+        s1Desc: '7 major Chinese cities (with province & celebrity notes), South Korea, Japan & Thailand. Click "Change Image" on any card to upload or link your own photo.',
+        filters: { all: 'All (11)', cn: 'China (7 Major)', kr: 'South Korea', jp: 'Japan', th: 'Thailand (Sea & North)' },
+        changeImg: 'Change Image',
+        basePriceLbl: 'Starting from',
+        chooseBtn: 'Select City',
+        chosenBtn: 'Selected',
+        modalTitle: 'Change Destination Photo',
+        modalUpload: 'Option 1: Upload from device',
+        modalUploadHint: 'Supports JPG, PNG, WEBP. Landscape scenic photos recommended.',
+        modalOr: 'OR',
+        modalUrl: 'Option 2: Paste Image URL',
+        modalUrlPh: 'https://example.com/city-landmark.jpg',
+        modalReset: 'Reset Default',
+        modalCancel: 'Cancel',
+        modalSave: 'Save Image',
+        s2Badge: 'Step 2 of 4',
+        s2Title: 'Passenger Information',
+        s2ChangeDest: 'Change Destination',
+        s2CityLbl: 'Selected Destination',
+        s2BaseLbl: 'Base Package',
+        tripRound: 'Round-Trip',
+        tripOneway: 'One-Way',
+        lblFullname: 'Full Name *', phFullname: 'e.g., Alexander Sterling',
+        lblIdcard: 'National ID Number *', phIdcard: '123-45-6789',
+        lblPassport: 'Passport / Visa Number *', phPassport: 'US9482716',
+        lblPhone: 'Phone Number *', phPhone: '+1 555 234 5678',
+        lblEmail: 'Email Address *', phEmail: 'alex@example.com',
+        lblAddress: 'Full Address *', phAddress: 'Street, City, State/Province, Postal Code',
+        lblDepart: 'Departure Date *',
+        lblReturn: 'Return Date *',
+        lblCabin: 'Cabin Class',
+        cabins: { economy: 'Economy Class (Standard)', business: 'Business Class (+$140/seat)', first: 'First Class (+$280/seat)' },
+        cabinShort: { economy: 'Economy', business: 'Business', first: 'First Class' },
+        lblDuration: 'Duration:',
+        daysUnit: 'Days', nightsUnit: 'Nights',
+        lblSeatsCount: 'Selected Seats:',
+        s2Back: '← Back',
+        s2Next: 'Continue to Payment →',
+        seatMapTitle: 'Airplane Seat Map (Rows 1–10)',
+        seatMapDesc: 'Click available seats (gold border) to select or toggle multiple seats.',
+        legAvail: 'Available', legSel: 'Selected', legOcc: 'Occupied',
+        seatCockpit: '▲ FRONT OF AIRCRAFT (COCKPIT) ▲',
+        prBase: 'Base Fare (by seats)',
+        prCabin: 'Cabin Upgrade Fee',
+        prDays: 'Extended Stay Fee',
+        prTotal: 'Total Amount',
+        s3Badge: 'Step 3 of 4',
+        s3Title: 'Select Payment Method',
+        s3Desc: 'Choose from 4 realistic payment channels. Prices automatically display in USD ($).',
+        payLabels: { qr: 'PromptPay / QR', card: 'Credit / Debit Card', bank: 'Mobile Banking', wallet: 'TrueMoney Wallet' },
+        qrHeader: 'UNIVERSAL QR / PROMPTPAY',
+        qrExp: 'Expires in',
+        qrBoxTitle: 'Scan QR Code to Pay',
+        qrMerchantLbl: 'Merchant:', qrMerchantVal: 'Travel Luxury Ltd.',
+        qrIdLbl: 'Merchant ID:', qrAmtLbl: 'Amount Due:',
+        qrHint: '✓ Scan with any banking app, then click Confirm below.',
+        cardBrand: 'ROYAL GOLD CARD',
+        prevHolderLbl: 'CARDHOLDER', prevExpLbl: 'EXPIRES',
+        cardNumLbl: 'Card Number (16 digits)', cardHolderLbl: 'Cardholder Name',
+        cardExpLbl: 'Expiry (MM/YY)', cardCvvLbl: 'CVV',
+        bankTitle: 'Select Bank for Mobile Transfer',
+        bankHint: '✓ Select your bank and click Confirm to simulate payment.',
+        walletTitle: 'TrueMoney Wallet',
+        walletDesc: 'Enter your registered phone number and mock OTP to authorize.',
+        walletPhoneLbl: 'TrueMoney Phone', walletOtpLbl: 'OTP Code (mock)',
+        s3Back: '← Edit Details',
+        s3Confirm: '✓ Confirm & Issue Tickets',
+        sumTitle: 'Order Summary',
+        sumDates: 'Dates:', sumDays: 'Duration:', sumCabin: 'Cabin:', sumSeats: 'Seats:', sumTotal: 'Total',
+        docTabs: { receipt: '1. Official Receipt', boarding: '2. Boarding Pass', mobile: '3. Mobile E-Ticket', sheet: '4. Google Sheets Table' },
+        printBtn: '🖨️ Print / Save PDF',
+        rcTitle: 'Official Receipt / Invoice',
+        rcCompany: 'Travel Luxury Ltd. • Tax ID 0105568001234',
+        rcRefLbl: 'Booking Ref', rcDatePrefix: 'Issued:',
+        rcLName: 'Passenger:', rcLId: 'National ID:', rcLPass: 'Passport/Visa:', rcLPhone: 'Phone:', rcLEmail: 'Email:', rcLPay: 'Method:', rcLAddr: 'Address:',
+        rcThItem: 'Item', rcThDetail: 'Details', rcThAmt: 'Amount',
+        rcRow1: 'Flight & Luxury Tour Package', rcRow2: 'Cabin Upgrade & Extra Days',
+        rcTotLbl: 'Total Paid', rcPaidStamp: 'PAID IN FULL', rcThanks: 'Wish you a pleasant journey.',
+        bpBadge: 'Boarding Pass', bpCabin: 'Cabin', bpFrom: 'From', bpTo: 'To', bpGate: 'Gate G7',
+        bpName: 'Passenger', bpRef: 'PNR', bpDate: 'Date', bpSeat: 'Seat',
+        bpStubTitle: 'Ticket Stub', bpStubRef: 'PNR', bpStubSeat: 'Seat',
+        mbBadge: 'Mobile E-Ticket', mbRef: 'PNR', mbStatus: 'Confirmed',
+        mbName: 'Passenger', mbSeat: 'Seat', mbPass: 'Passport', mbGate: 'Gate', mbHint: 'Show this QR code at the boarding gate.',
+        sheetTitle: 'Google Sheets Data Table',
+        sheetDesc: 'Synced with your active language. Copy TSV to paste into Google Sheets or export UTF-8 CSV.',
+        sheetCopy: '📋 Copy Table (TSV)', sheetCsv: '⬇ Export CSV',
+        sheetHeaders: ['Booking Ref', 'Full Name', 'National ID', 'Passport/Visa', 'Phone', 'Email', 'Destination', 'Departure', 'Return', 'Duration', 'Cabin', 'Seats', 'Total'],
+        footer: '© 2026 Travel — Real-time 3-Language Luxury Booking (TH / EN / ZH)',
+        toastFill: 'Please fill in all required passenger fields and select at least 1 seat.',
+        toastSeatRemoved: 'Seat deselected',
+        toastSeatAdded: 'Seat selected',
+        toastPaid: 'Payment confirmed! Tickets & receipt issued.',
+        toastCopied: 'Table copied (TSV)! Paste directly into Google Sheets.',
+        toastCsv: 'CSV exported successfully.',
+        toastImgUpdated: 'Destination image updated.',
+        toastImgNeed: 'Please upload a file or paste an image URL.'
+      },
+      zh: {
+        brandTitle: 'Travel — 奢华环球旅行',
+        brandSubtitle: '三语尊享机票与旅游预订 • 中国 • 韩国 • 日本 • 泰国',
+        hdrDest: '目的地：',
+        hdrTotal: '总计：',
+        nav: ['选择目的地', '填写信息与选座', '支付结算', '收据、机票与表格'],
+        s1Badge: '第 1 步（共 4 步）• 纯实景地标风光',
+        s1Title: '选择您的梦想目的地',
+        s1Desc: '精选中国7大名城（附省份与影视名人介绍）、韩国、日本与泰国。点击“更换图片”可随时上传本地照片或粘贴链接。',
+        filters: { all: '全部 (11)', cn: '中国 (7大名城)', kr: '韩国', jp: '日本', th: '泰国 (海岛与泰北)' },
+        changeImg: '更换图片',
+        basePriceLbl: '基础价格',
+        chooseBtn: '选择城市',
+        chosenBtn: '已选此地',
+        modalTitle: '更换目的地风景图',
+        modalUpload: '方式一：上传本地照片',
+        modalUploadHint: '支持 JPG、PNG、WEBP，推荐横向风景建筑照片',
+        modalOr: '或',
+        modalUrl: '方式二：粘贴图片链接 (URL)',
+        modalUrlPh: 'https://example.com/city-landmark.jpg',
+        modalReset: '恢复默认',
+        modalCancel: '取消',
+        modalSave: '保存图片',
+        s2Badge: '第 2 步（共 4 步）',
+        s2Title: '填写旅客信息',
+        s2ChangeDest: '更换目的地',
+        s2CityLbl: '已选目的地',
+        s2BaseLbl: '基础套餐',
+        tripRound: '往返 (Round-Trip)',
+        tripOneway: '单程 (One-Way)',
+        lblFullname: '姓名 *', phFullname: '例如：林致远',
+        lblIdcard: '身份证号 *', phIdcard: '110105199605182314',
+        lblPassport: '护照 / 签证号 *', phPassport: 'E88451239',
+        lblPhone: '联系电话 *', phPhone: '13800138000',
+        lblEmail: '电子邮箱 *', phEmail: 'lin@example.com',
+        lblAddress: '联系地址 *', phAddress: '省 / 市 / 区 / 街道门牌号',
+        lblDepart: '出发日期 *',
+        lblReturn: '返程日期 *',
+        lblCabin: '舱位等级',
+        cabins: { economy: '经济舱（标准票价）', business: '商务舱（+¥980/座）', first: '头等舱（+¥1,980/座）' },
+        cabinShort: { economy: '经济舱', business: '商务舱', first: '头等舱' },
+        lblDuration: '行程时长：',
+        daysUnit: '天', nightsUnit: '晚',
+        lblSeatsCount: '已选座位：',
+        s2Back: '← 返回上一步',
+        s2Next: '保存并前往支付 →',
+        seatMapTitle: '互动机舱选座图（第 1–10 排）',
+        seatMapDesc: '点击金边白色座位可选中或取消，支持多选座位。',
+        legAvail: '可选', legSel: '已选', legOcc: '已售',
+        seatCockpit: '▲ 机头驾驶舱方向 ▲',
+        prBase: '基础票价（按座位数）',
+        prCabin: '舱位升级费',
+        prDays: '行程天数附加费',
+        prTotal: '应付总额',
+        s3Badge: '第 3 步（共 4 步）',
+        s3Title: '选择支付方式',
+        s3Desc: '支持4种仿真支付渠道，金额自动显示为人民币 (¥)。',
+        payLabels: { qr: '扫码支付 / QR', card: '信用卡/借记卡', bank: '手机银行转账', wallet: '电子钱包' },
+        qrHeader: '二维码扫码支付',
+        qrExp: '剩余时间',
+        qrBoxTitle: '扫码即时付款',
+        qrMerchantLbl: '收款商户：', qrMerchantVal: 'Travel 奢华旅行有限公司',
+        qrIdLbl: '商户编号：', qrAmtLbl: '应付金额：',
+        qrHint: '✓ 请核对金额后点击下方“确认支付并出票”',
+        cardBrand: '皇家鎏金尊享卡',
+        prevHolderLbl: '持卡人姓名', prevExpLbl: '有效期',
+        cardNumLbl: '银行卡号（16位）', cardHolderLbl: '持卡人姓名',
+        cardExpLbl: '有效期 (MM/YY)', cardCvvLbl: '安全码 CVV',
+        bankTitle: '选择手机银行转账',
+        bankHint: '✓ 选择银行后点击下方按钮即可模拟完成支付',
+        walletTitle: 'TrueMoney 电子钱包',
+        walletDesc: '输入绑定手机号与模拟验证码以授权支付',
+        walletPhoneLbl: '绑定手机号', walletOtpLbl: '验证码（模拟）',
+        s3Back: '← 返回修改',
+        s3Confirm: '✓ 确认支付并立即出票',
+        sumTitle: '订单摘要',
+        sumDates: '行程日期：', sumDays: '时长：', sumCabin: '舱位：', sumSeats: '座位：', sumTotal: '总计',
+        docTabs: { receipt: '1. 官方电子收据', boarding: '2. 纸质登机牌', mobile: '3. 手机电子票', sheet: '4. Google Sheets 表格' },
+        printBtn: '🖨️ 打印 / 导出 PDF',
+        rcTitle: '官方电子收据',
+        rcCompany: 'Travel 奢华旅行有限公司 • 税号 0105568001234',
+        rcRefLbl: '预订编号', rcDatePrefix: '开票日期：',
+        rcLName: '旅客姓名：', rcLId: '身份证号：', rcLPass: '护照/签证：', rcLPhone: '电话：', rcLEmail: '邮箱：', rcLPay: '支付方式：', rcLAddr: '地址：',
+        rcThItem: '项目', rcThDetail: '明细说明', rcThAmt: '金额',
+        rcRow1: '奢华旅游与往返机票套餐', rcRow2: '舱位升级与天数附加费',
+        rcTotLbl: '实付总金额', rcPaidStamp: '已全额支付', rcThanks: '祝您旅途愉快',
+        bpBadge: '登机牌（纸质）', bpCabin: '舱位', bpFrom: '始发', bpTo: '目的地', bpGate: '登机口 G7',
+        bpName: '旅客', bpRef: '预订号', bpDate: '日期', bpSeat: '座位',
+        bpStubTitle: '登机牌存根', bpStubRef: '预订号', bpStubSeat: '座位',
+        mbBadge: '手机电子登机牌', mbRef: '预订号', mbStatus: '已确认',
+        mbName: '旅客', mbSeat: '座位', mbPass: '护照', mbGate: '登机口', mbHint: '请在登机口出示此二维码',
+        sheetTitle: 'Google Sheets 风格数据表',
+        sheetDesc: '随当前语言实时切换，可一键复制 TSV 粘贴到表格或导出 UTF-8 CSV。',
+        sheetCopy: '📋 复制表格 (TSV)', sheetCsv: '⬇ 导出 CSV',
+        sheetHeaders: ['预订编号', '姓名', '身份证号', '护照/签证号', '电话', '邮箱', '目的地', '出发日期', '返程日期', '天数', '舱位', '座位', '实付金额'],
+        footer: '© 2026 Travel — 实时三语奢华预订系统（ไทย / EN / 中文）',
+        toastFill: '请填写所有带 * 的必填项，并至少选择 1 个座位。',
+        toastSeatRemoved: '已取消座位',
+        toastSeatAdded: '已选择座位',
+        toastPaid: '支付成功！电子收据与机票已生成。',
+        toastCopied: '表格已复制 (TSV)，可直接粘贴至 Google Sheets。',
+        toastCsv: '中文 CSV 文件已导出。',
+        toastImgUpdated: '目的地图片已更新。',
+        toastImgNeed: '请先上传图片或粘贴图片链接。'
+      }
+    };
+
+    // Currency conversion from base THB
+    const currencyCfg = {
+      th: { symbol: '฿', rate: 1, cabinUp: { economy: 0, business: 4800, first: 9500 }, dayExtra: 1500 },
+      en: { symbol: '$', rate: 1 / 34, cabinUp: { economy: 0, business: 140, first: 280 }, dayExtra: 45 },
+      zh: { symbol: '¥', rate: 1 / 4.8, cabinUp: { economy: 0, business: 980, first: 1980 }, dayExtra: 320 }
+    };
+
+    function fmtMoney(amountTHB) {
+      const cfg = currencyCfg[lang];
+      const val = Math.round(amountTHB * cfg.rate);
+      return `${cfg.symbol}${val.toLocaleString()}`;
+    }
+
+    // =========================================================================
+    // 2. DESTINATIONS DATA (11 SCENIC LANDMARKS, 7 MAJOR CHINA CITIES)
+    // =========================================================================
+    const destinations = [
+      {
+        id: 'beijing', group: 'cn', baseTHB: 18900,
+        image: 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'ปักกิ่ง', en: 'Beijing', zh: '北京' },
+        country: { th: 'จีน', en: 'China', zh: '中国' },
+        landmark: { th: 'กำแพงเมืองจีน • พระราชวังต้องห้าม', en: 'Great Wall • Forbidden City', zh: '长城 • 故宫博物院' },
+        note: {
+          th: 'มหานครหลวงศูนย์รวมดาราตัวท็อปและกองถ่ายภาพยนตร์จีนอาศัยอยู่หนาแน่นที่สุด',
+          en: 'Capital municipality and primary residence hub for China’s top-tier actors and directors.',
+          zh: '直辖市首都，中国一线明星与影视制作最集中的核心城市。'
+        }
+      },
+      {
+        id: 'shanghai', group: 'cn', baseTHB: 19500,
+        image: 'https://images.unsplash.com/photo-1474181487882-5abf3f0ba6c2?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'เซี่ยงไฮ้', en: 'Shanghai', zh: '上海' },
+        country: { th: 'จีน', en: 'China', zh: '中国' },
+        landmark: { th: 'เดอะบันด์ • ตึกระฟ้าผู่ตง', en: 'The Bund • Pudong Skyline', zh: '外滩 • 陆家嘴天际线' },
+        note: {
+          th: 'มหานครแห่งแฟชั่นและงานบันเทิงระดับโลก จุดนัดพบของนักแสดงชื่อดัง',
+          en: 'Global fashion and cinema hub featured in countless luxury dramas and festivals.',
+          zh: '国际时尚与电影节重镇，众多知名演员工作与定居之地。'
+        }
+      },
+      {
+        id: 'chengdu', group: 'cn', baseTHB: 16900,
+        image: 'https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'เฉิงตู', en: 'Chengdu', zh: '成都' },
+        country: { th: 'จีน (เสฉวน)', en: 'China (Sichuan)', zh: '中国 (四川)' },
+        landmark: { th: 'หมีแพนด้า • ถนนโบราณจินหลี่', en: 'Giant Panda • Jinli Street', zh: '大熊猫基地 • 锦里古街' },
+        note: {
+          th: 'มณฑลเสฉวน แหล่งรวมศิลปินและบ้านเกิดดาราดัง เช่น จ้าวลู่ซือ หลี่อี้เฟิง อู๋เหล่ย',
+          en: 'Sichuan province, famous home of stars like Zhao Lusi, Li Yifeng, and Wu Lei.',
+          zh: '四川省会，赵露思、李易峰、吴磊等知名演员的成长与故乡之地。'
+        }
+      },
+      {
+        id: 'hangzhou', group: 'cn', baseTHB: 17500,
+        image: 'https://images.unsplash.com/photo-1583248369069-9d91f1640fe6?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'หางโจว', en: 'Hangzhou', zh: '杭州' },
+        country: { th: 'จีน (เจ้อเจียง)', en: 'China (Zhejiang)', zh: '中国 (浙江)' },
+        landmark: { th: 'ทะเลสาบซีหู • ใกล้เหิงเตี้ยน', en: 'West Lake • Near Hengdian', zh: '西湖 • 毗邻横店影视城' },
+        note: {
+          th: 'มณฑลเจ้อเจียง ที่ตั้งกองถ่ายย้อนยุคใหญ่สุดและบ้านเกิด โจวซวิ่น ทังเหวย',
+          en: 'Zhejiang province, home to Hengdian Studios and stars Zhou Xun & Tang Wei.',
+          zh: '浙江省会，紧邻横店影视城，是周迅、汤唯等影星的故乡。'
+        }
+      },
+      {
+        id: 'xian', group: 'cn', baseTHB: 16500,
+        image: 'https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'ซีอาน', en: "Xi'an", zh: '西安' },
+        country: { th: 'จีน (ส่านซี)', en: 'China (Shaanxi)', zh: '中国 (陕西)' },
+        landmark: { th: 'สุสานจิ๋นซี • หอระฆังเมืองซีอาน', en: 'Terracotta Army • Bell Tower', zh: '兵马俑 • 西安钟楼' },
+        note: {
+          th: 'มณฑลส่านซี ฐานนักแสดงชื่อดังของวงการ เช่น จิ่งเถียน จางเจียอี้',
+          en: 'Historic Shaanxi capital linked to acclaimed stars Jing Tian and Zhang Jiayi.',
+          zh: '陕西省会，历史名城，亦是景甜、张嘉益等实力派演员的故乡。'
+        }
+      },
+      {
+        id: 'chongqing', group: 'cn', baseTHB: 15900,
+        image: 'https://images.unsplash.com/photo-1513415277900-a62401e19be4?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'ฉงชิ่ง', en: 'Chongqing', zh: '重庆' },
+        country: { th: 'จีน', en: 'China', zh: '中国' },
+        landmark: { th: 'หงหยาต้ง • วิวแม่น้ำแยงซียามค่ำ', en: 'Hongya Cave • Yangtze Night', zh: '洪崖洞 • 长江夜景' },
+        note: {
+          th: 'เขตปกครองพิเศษระดับมหานคร ฉากเมือง 3 มิติสุดตระการตายอดนิยมของกองถ่าย',
+          en: 'Special municipality renowned for dramatic cliffside skylines and night views.',
+          zh: '直辖市山城，立体夜景震撼，是众多热门影视作品取景地。'
+        }
+      },
+      {
+        id: 'guangzhou', group: 'cn', baseTHB: 14900,
+        image: 'https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'กวางโจว', en: 'Guangzhou', zh: '广州' },
+        country: { th: 'จีน (กวางตุ้ง)', en: 'China (Guangdong)', zh: '中国 (广东)' },
+        landmark: { th: 'หอคอยแคนตัน • แม่น้ำจูเจียง', en: 'Canton Tower • Pearl River', zh: '广州塔 • 珠江夜景' },
+        note: {
+          th: 'มณฑลกวางตุ้ง ศูนย์กลางสื่อทางตอนใต้ บ้านเกิด จงฉู่ซี',
+          en: 'Guangdong media and economic hub connecting southern stars like Zhong Chuxi.',
+          zh: '广东省会，华南媒体与演艺重镇，著名演员钟楚曦的故乡。'
+        }
+      },
+      {
+        id: 'seoul', group: 'kr', baseTHB: 17900,
+        image: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'โซล', en: 'Seoul', zh: '首尔' },
+        country: { th: 'เกาหลีใต้', en: 'South Korea', zh: '韩国' },
+        landmark: { th: 'พระราชวังเคียงบกกุง • หอคอยเอ็นโซล', en: 'Gyeongbokgung • N Seoul Tower', zh: '景福宫 • N首尔塔' },
+        note: {
+          th: 'สัมผัสพระราชวังโบราณคู่ทิวทัศน์เมืองหลวงสุดโรแมนติกของเกาหลีใต้',
+          en: 'Timeless royal palaces framed by scenic mountains and modern skylines.',
+          zh: '古典宫殿建筑与现代都市景观交相辉映，四季皆美。'
+        }
+      },
+      {
+        id: 'tokyo', group: 'jp', baseTHB: 25900,
+        image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'โตเกียว', en: 'Tokyo', zh: '东京' },
+        country: { th: 'ญี่ปุ่น', en: 'Japan', zh: '日本' },
+        landmark: { th: 'ภูเขาไฟฟูจิ • วัดอาซากุสะ', en: 'Mt. Fuji • Senso-ji Temple', zh: '富士山 • 浅草寺' },
+        note: {
+          th: 'ชมความยิ่งใหญ่ของภูเขาไฟฟูจิ เจดีย์แดง และสถาปัตยกรรมญี่ปุ่นสุดประณีต',
+          en: 'Iconic shrines, Mount Fuji views, and refined Japanese urban elegance.',
+          zh: '典雅神社与壮丽富士山景观并存，感受精致东方美学。'
+        }
+      },
+      {
+        id: 'phuket', group: 'th', baseTHB: 6900,
+        image: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'ภูเก็ต / กระบี่', en: 'Phuket / Krabi', zh: '普吉岛 / 甲米' },
+        country: { th: 'ไทย (ทะเล)', en: 'Thailand (Sea)', zh: '泰国 (海岛)' },
+        landmark: { th: 'ทะเลอันดามัน • หน้าผาหินปูน', en: 'Andaman Sea • Limestone Cliffs', zh: '安达曼海 • 石灰岩海湾' },
+        note: {
+          th: 'น้ำทะเลสีมรกตและหาดทรายขาวสะอาดแห่งฝั่งอันดามัน',
+          en: 'Crystal turquoise Andaman waters framed by dramatic limestone cliffs.',
+          zh: '翡翠色安达曼海水与洁白沙滩，尽享热带海岛假期。'
+        }
+      },
+      {
+        id: 'chiangmai', group: 'th', baseTHB: 5900,
+        image: 'https://images.unsplash.com/photo-1598935898639-81586f7d2129?auto=format&fit=crop&w=900&q=80',
+        city: { th: 'เชียงใหม่', en: 'Chiang Mai', zh: '清迈' },
+        country: { th: 'ไทย (ภาคเหนือ)', en: 'Thailand (North)', zh: '泰国 (泰北)' },
+        landmark: { th: 'วัดพระธาตุดอยสุเทพ • ขุนเขาภาคเหนือ', en: 'Doi Suthep • Northern Mountains', zh: '双龙寺 • 泰北山谷' },
+        note: {
+          th: 'วัดสีทองอร่ามบนยอดดอยท่ามกลางธรรมชาติและทะเลหมอกภาคเหนือ',
+          en: 'Golden hilltop temples surrounded by serene misty mountains.',
+          zh: '金色山顶寺庙掩映于泰北翠绿群山与晨雾之中。'
+        }
+      }
+    ];
+
+    const banksData = [
+      { id: 'kbank', color: 'text-emerald-800', name: { th: 'ธนาคารกสิกรไทย (K PLUS)', en: 'Kasikornbank (K PLUS)', zh: '开泰银行 (K PLUS)' }, acct: '123-4-56789-0' },
+      { id: 'scb', color: 'text-purple-800', name: { th: 'ธนาคารไทยพาณิชย์ (SCB EASY)', en: 'SCB (SCB EASY)', zh: '汇商银行 (SCB EASY)' }, acct: '456-7-89012-3' },
+      { id: 'bbl', color: 'text-blue-900', name: { th: 'ธนาคารกรุงเทพ (Bualuang mBanking)', en: 'Bangkok Bank (mBanking)', zh: '盘谷银行 (Bangkok Bank)' }, acct: '321-6-54987-0' },
+      { id: 'ktb', color: 'text-sky-700', name: { th: 'ธนาคารกรุงไทย (Krungthai NEXT)', en: 'Krungthai Bank (NEXT)', zh: '泰京银行 (Krungthai)' }, acct: '789-0-12345-6' }
+    ];
+
+    // Graceful SVG postcard fallback if any image URL fails
+    function makeFallbackSVG(cityName, countryName) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4A0408"/>
+              <stop offset="55%" stop-color="#7A0C12"/>
+              <stop offset="100%" stop-color="#3A0306"/>
+            </linearGradient>
+            <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#D4AF37"/><stop offset="50%" stop-color="#F3E5AB"/><stop offset="100%" stop-color="#A67C00"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#bg)"/>
+          <circle cx="640" cy="135" r="85" fill="url(#gd)" opacity="0.22"/>
+          <path d="M0 370 Q 190 250 400 340 T 800 295 L 800 500 L 0 500 Z" fill="#320205" opacity="0.72"/>
+          <rect x="24" y="24" width="752" height="452" rx="18" fill="none" stroke="url(#gd)" stroke-width="3" opacity="0.8"/>
+          <text x="400" y="205" text-anchor="middle" fill="#F3E5AB" font-size="24" font-family="sans-serif" font-weight="bold">${countryName}</text>
+          <text x="400" y="275" text-anchor="middle" fill="#FFFFFF" font-size="52" font-family="serif" font-weight="bold">${cityName}</text>
+          <text x="400" y="325" text-anchor="middle" fill="#FCF7E6" font-size="18" font-family="sans-serif" opacity="0.9">Travel</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // Crisp SVG QR generator (works offline, never broken)
+    function makeQRSVG(seedText) {
+      const cells = 21;
+      let rects = '';
+      const finder = (r, c) => {
+        for (let i = 0; i < 7; i++) {
+          for (let j = 0; j < 7; j++) {
+            const border = i === 0 || i === 6 || j === 0 || j === 6;
+            const center = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+            if (border || center) rects += `<rect x="${c + j}" y="${r + i}" width="1" height="1" fill="#2A1415"/>`;
+          }
+        }
+      };
+      finder(0, 0); finder(0, cells - 7); finder(cells - 7, 0);
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const skip = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+          if (!skip) {
+            hash = (hash * 1664525 + 1013904223) | 0;
+            if (Math.abs(hash) % 10 < 5) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#2A1415"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${cells} ${cells}" class="w-full h-full bg-white rounded">${rects}</svg>`;
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE (Preserved seamlessly across language switches!)
+    // =========================================================================
+    let lang = 'th';
+    let currentStep = 1;
+    let currentFilter = 'all';
+    let selectedCity = destinations[0];
+    let tripType = 'round';
+    let selectedSeats = new Set(['3A']);
+    const occupiedSeats = new Set(['1A', '1F', '2C', '2D', '3B', '4E', '5A', '5B', '6F', '7C', '8D', '9A', '10E']);
+    let selectedPay = 'qr';
+    let selectedBank = 'kbank';
+    let currentDocView = 'receipt';
+    let editingCityId = null;
+    const customImages = {};
+    let qrTimer = null;
+
+    let bookings = [
+      {
+        ref: 'TRV-202601',
+        name: 'Victoria Sterling',
+        idcard: '1100400882910',
+        passport: 'AB9928174',
+        phone: '089-222-3344',
+        email: 'victoria@example.com',
+        address: '88 Sukhumvit Rd, Bangkok',
+        cityId: 'chengdu',
+        depart: '2026-12-22',
+        ret: '2026-12-26',
+        days: 5,
+        nights: 4,
+        cabin: 'business',
+        seats: ['2A'],
+        payMethod: 'qr',
+        totalTHB: 24700
+      }
+    ];
+    let activeBooking = bookings[0];
+
+    // Toast helper
+    function toast(msg, isError = false) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `${isError ? 'bg-red-900 border-red-400' : 'bg-crimson-dark border-gold'} text-white border px-4 py-3 rounded-xl shadow-xl text-sm flex items-center gap-2 pointer-events-auto transition-opacity duration-300`;
+      el.innerHTML = `<span>${isError ? '⚠️' : '✦'}</span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    // =========================================================================
+    // 4. REAL-TIME 3-LANGUAGE SWITCHER (Zero state loss!)
+    // =========================================================================
+    function setLanguage(newLang) {
+      lang = newLang;
+      document.documentElement.lang = newLang === 'zh' ? 'zh-CN' : newLang;
+      ['th', 'en', 'zh'].forEach(l => {
+        const b = document.getElementById(`lang-btn-${l}`);
+        b.className = l === lang
+          ? 'lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-gold text-crimson-dark shadow'
+          : 'lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-gold-pale/85 hover:text-white';
+      });
+      applyStaticTranslations();
+      renderFilterBar();
+      renderDestinations();
+      renderSeatMap();
+      renderBankList();
+      updateAllSummaries();
+      renderDocuments();
+      renderSheetTable();
+    }
+
+    function applyStaticTranslations() {
+      const t = i18n[lang];
+      document.getElementById('brand-title').textContent = t.brandTitle;
+      document.getElementById('brand-subtitle').textContent = t.brandSubtitle;
+      document.getElementById('hdr-dest-lbl').textContent = t.hdrDest;
+      document.getElementById('hdr-total-lbl').textContent = t.hdrTotal;
+      t.nav.forEach((lbl, i) => document.getElementById(`nav-lbl-${i + 1}`).textContent = lbl);
+
+      // Step 1
+      document.getElementById('s1-badge').textContent = t.s1Badge;
+      document.getElementById('s1-title').textContent = t.s1Title;
+      document.getElementById('s1-desc').textContent = t.s1Desc;
+
+      // Modal
+      document.getElementById('modal-title').textContent = t.modalTitle;
+      document.getElementById('modal-upload-label').textContent = t.modalUpload;
+      document.getElementById('modal-upload-hint').textContent = t.modalUploadHint;
+      document.getElementById('modal-or').textContent = t.modalOr;
+      document.getElementById('modal-url-label').textContent = t.modalUrl;
+      document.getElementById('modal-url-input').placeholder = t.modalUrlPh;
+      document.getElementById('modal-reset-btn').textContent = t.modalReset;
+      document.getElementById('modal-cancel-btn').textContent = t.modalCancel;
+      document.getElementById('modal-save-btn').textContent = t.modalSave;
+
+      // Step 2
+      document.getElementById('s2-badge').textContent = t.s2Badge;
+      document.getElementById('s2-title').textContent = t.s2Title;
+      document.getElementById('s2-change-dest').textContent = t.s2ChangeDest;
+      document.getElementById('s2-city-lbl').textContent = t.s2CityLbl;
+      document.getElementById('s2-base-lbl').textContent = t.s2BaseLbl;
+      document.getElementById('trip-round').textContent = t.tripRound;
+      document.getElementById('trip-oneway').textContent = t.tripOneway;
+      document.getElementById('lbl-fullname').textContent = t.lblFullname;
+      document.getElementById('in-fullname').placeholder = t.phFullname;
+      document.getElementById('lbl-idcard').textContent = t.lblIdcard;
+      document.getElementById('in-idcard').placeholder = t.phIdcard;
+      document.getElementById('lbl-passport').textContent = t.lblPassport;
+      document.getElementById('in-passport').placeholder = t.phPassport;
+      document.getElementById('lbl-phone').textContent = t.lblPhone;
+      document.getElementById('in-phone').placeholder = t.phPhone;
+      document.getElementById('lbl-email').textContent = t.lblEmail;
+      document.getElementById('in-email').placeholder = t.phEmail;
+      document.getElementById('lbl-address').textContent = t.lblAddress;
+      document.getElementById('in-address').placeholder = t.phAddress;
+      document.getElementById('lbl-depart').textContent = t.lblDepart;
+      document.getElementById('lbl-return').textContent = t.lblReturn;
+      document.getElementById('lbl-cabin').textContent = t.lblCabin;
+      document.getElementById('lbl-duration').textContent = t.lblDuration;
+      document.getElementById('lbl-seats-count').textContent = t.lblSeatsCount;
+      document.getElementById('s2-back-btn').textContent = t.s2Back;
+      document.getElementById('s2-next-btn').textContent = t.s2Next;
+
+      // Preserve cabin value while rebuilding options
+      const cabinSel = document.getElementById('in-cabin');
+      const prevCabin = cabinSel.value || 'economy';
+      cabinSel.innerHTML = ['economy', 'business', 'first']
+        .map(k => `<option value="${k}">${t.cabins[k]}</option>`).join('');
+      cabinSel.value = prevCabin;
+
+      document.getElementById('seat-map-title').textContent = t.seatMapTitle;
+      document.getElementById('seat-map-desc').textContent = t.seatMapDesc;
+      document.getElementById('leg-avail').textContent = t.legAvail;
+      document.getElementById('leg-sel').textContent = t.legSel;
+      document.getElementById('leg-occ').textContent = t.legOcc;
+      document.getElementById('seat-cockpit').textContent = t.seatCockpit;
+      document.getElementById('pr-base-lbl').textContent = t.prBase;
+      document.getElementById('pr-cabin-lbl').textContent = t.prCabin;
+      document.getElementById('pr-days-lbl').textContent = t.prDays;
+      document.getElementById('pr-total-lbl').textContent = t.prTotal;
+
+      // Step 3
+      document.getElementById('s3-badge').textContent = t.s3Badge;
+      document.getElementById('s3-title').textContent = t.s3Title;
+      document.getElementById('s3-desc').textContent = t.s3Desc;
+      document.getElementById('pay-lbl-qr').textContent = t.payLabels.qr;
+      document.getElementById('pay-lbl-card').textContent = t.payLabels.card;
+      document.getElementById('pay-lbl-bank').textContent = t.payLabels.bank;
+      document.getElementById('pay-lbl-wallet').textContent = t.payLabels.wallet;
+      document.getElementById('qr-header-badge').textContent = t.qrHeader;
+      document.getElementById('qr-exp-lbl').textContent = t.qrExp;
+      document.getElementById('qr-box-title').textContent = t.qrBoxTitle;
+      document.getElementById('qr-merchant-lbl').textContent = t.qrMerchantLbl;
+      document.getElementById('qr-merchant-val').textContent = t.qrMerchantVal;
+      document.getElementById('qr-id-lbl').textContent = t.qrIdLbl;
+      document.getElementById('qr-amt-lbl').textContent = t.qrAmtLbl;
+      document.getElementById('qr-hint').textContent = t.qrHint;
+      document.getElementById('card-brand-lbl').textContent = t.cardBrand;
+      document.getElementById('preview-holder-lbl').textContent = t.prevHolderLbl;
+      document.getElementById('preview-exp-lbl').textContent = t.prevExpLbl;
+      document.getElementById('card-num-lbl').textContent = t.cardNumLbl;
+      document.getElementById('card-holder-lbl').textContent = t.cardHolderLbl;
+      document.getElementById('card-exp-lbl').textContent = t.cardExpLbl;
+      document.getElementById('card-cvv-lbl').textContent = t.cardCvvLbl;
+      document.getElementById('bank-title').textContent = t.bankTitle;
+      document.getElementById('bank-hint').textContent = t.bankHint;
+      document.getElementById('wallet-title').textContent = t.walletTitle;
+      document.getElementById('wallet-desc').textContent = t.walletDesc;
+      document.getElementById('wallet-phone-lbl').textContent = t.walletPhoneLbl;
+      document.getElementById('wallet-otp-lbl').textContent = t.walletOtpLbl;
+      document.getElementById('s3-back-btn').textContent = t.s3Back;
+      document.getElementById('s3-confirm-btn').textContent = t.s3Confirm;
+      document.getElementById('sum-title').textContent = t.sumTitle;
+      document.getElementById('sum-lbl-dates').textContent = t.sumDates;
+      document.getElementById('sum-lbl-days').textContent = t.sumDays;
+      document.getElementById('sum-lbl-cabin').textContent = t.sumCabin;
+      document.getElementById('sum-lbl-seats').textContent = t.sumSeats;
+      document.getElementById('sum-lbl-total').textContent = t.sumTotal;
+
+      // Step 4
+      ['receipt', 'boarding', 'mobile', 'sheet'].forEach(k => {
+        document.getElementById(`doc-tab-${k}`).textContent = t.docTabs[k];
+      });
+      document.getElementById('print-btn').textContent = t.printBtn;
+      document.getElementById('rc-title').textContent = t.rcTitle;
+      document.getElementById('rc-company').textContent = t.rcCompany;
+      document.getElementById('rc-ref-lbl').textContent = t.rcRefLbl;
+      document.getElementById('rc-l-name').textContent = t.rcLName;
+      document.getElementById('rc-l-id').textContent = t.rcLId;
+      document.getElementById('rc-l-pass').textContent = t.rcLPass;
+      document.getElementById('rc-l-phone').textContent = t.rcLPhone;
+      document.getElementById('rc-l-email').textContent = t.rcLEmail;
+      document.getElementById('rc-l-pay').textContent = t.rcLPay;
+      document.getElementById('rc-l-addr').textContent = t.rcLAddr;
+      document.getElementById('rc-th-item').textContent = t.rcThItem;
+      document.getElementById('rc-th-detail').textContent = t.rcThDetail;
+      document.getElementById('rc-th-amt').textContent = t.rcThAmt;
+      document.getElementById('rc-row1-item').textContent = t.rcRow1;
+      document.getElementById('rc-row2-item').textContent = t.rcRow2;
+      document.getElementById('rc-tot-lbl').textContent = t.rcTotLbl;
+      document.getElementById('rc-paid-stamp').textContent = t.rcPaidStamp;
+      document.getElementById('rc-thanks').textContent = t.rcThanks;
+
+      document.getElementById('bp-badge').textContent = t.bpBadge;
+      document.getElementById('bp-l-cabin').textContent = t.bpCabin;
+      document.getElementById('bp-l-from').textContent = t.bpFrom;
+      document.getElementById('bp-l-to').textContent = t.bpTo;
+      document.getElementById('bp-v-gate').textContent = t.bpGate;
+      document.getElementById('bp-l-name').textContent = t.bpName;
+      document.getElementById('bp-l-ref').textContent = t.bpRef;
+      document.getElementById('bp-l-date').textContent = t.bpDate;
+      document.getElementById('bp-l-seat').textContent = t.bpSeat;
+      document.getElementById('bp-stub-title').textContent = t.bpStubTitle;
+      document.getElementById('bp-stub-ref-lbl').textContent = t.bpStubRef;
+      document.getElementById('bp-stub-seat-lbl').textContent = t.bpStubSeat;
+
+      document.getElementById('mb-badge').textContent = t.mbBadge;
+      document.getElementById('mb-l-ref').textContent = t.mbRef;
+      document.getElementById('mb-status').textContent = t.mbStatus;
+      document.getElementById('mb-l-name').textContent = t.mbName;
+      document.getElementById('mb-l-seat').textContent = t.mbSeat;
+      document.getElementById('mb-l-pass').textContent = t.mbPass;
+      document.getElementById('mb-l-gate').textContent = t.mbGate;
+      document.getElementById('mb-hint').textContent = t.mbHint;
+
+      document.getElementById('sheet-title').textContent = t.sheetTitle;
+      document.getElementById('sheet-desc').textContent = t.sheetDesc;
+      document.getElementById('sheet-copy-btn').textContent = t.sheetCopy;
+      document.getElementById('sheet-csv-btn').textContent = t.sheetCsv;
+      document.getElementById('footer-copy').textContent = t.footer;
+
+      updateTripTypeUI();
+      selectPayment(selectedPay);
+      switchDocView(currentDocView);
+    }
+
+    // =========================================================================
+    // 5. STEP NAVIGATION & STEP 1 (DESTINATIONS)
+    // =========================================================================
+    function goToStep(step) {
+      currentStep = step;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`step-${i}`).classList.toggle('hidden', i !== step);
+        const nav = document.getElementById(`nav-step-${i}`);
+        const badge = nav.querySelector('.step-badge');
+        if (i === step) {
+          nav.className = 'step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-gold text-crimson-dark shadow';
+          badge.className = 'step-badge w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-crimson-dark text-gold-light';
+        } else {
+          nav.className = 'step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-crimson-light/40 text-gold-pale hover:bg-crimson-light/70';
+          badge.className = 'step-badge w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-crimson-dark/80 text-gold-light';
+        }
+      }
+      updateAllSummaries();
+      if (step === 3) {
+        document.getElementById('payment-svg-qr').innerHTML = makeQRSVG(`PAY:${selectedCity.id}:${calcPricing().totalTHB}`);
+        startQrCountdown();
+      }
+      if (step === 4) {
+        renderDocuments();
+        renderSheetTable();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderFilterBar() {
+      const t = i18n[lang];
+      document.getElementById('filter-bar').innerHTML = ['all', 'cn', 'kr', 'jp', 'th'].map(k => {
+        const active = currentFilter === k;
+        return `<button type="button" onclick="setFilter('${k}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border ${active ? 'border-gold bg-crimson text-gold-light shadow' : 'border-gold/50 bg-gold-pale text-crimson-dark hover:bg-gold-light/50'}">${t.filters[k]}</button>`;
+      }).join('');
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      renderFilterBar();
+      renderDestinations();
+    }
+
+    function renderDestinations() {
+      const t = i18n[lang];
+      const grid = document.getElementById('destinations-grid');
+      const items = currentFilter === 'all' ? destinations : destinations.filter(d => d.group === currentFilter);
+      grid.innerHTML = items.map(d => {
+        const isSel = selectedCity.id === d.id;
+        const img = customImages[d.id] || d.image;
+        const fb = makeFallbackSVG(d.city[lang], d.country[lang]);
+        return `
+          <article class="luxury-card rounded-2xl overflow-hidden flex flex-col transition duration-200 ${isSel ? 'ring-2 ring-gold shadow-xl' : 'hover:-translate-y-1'}">
+            <div class="relative h-52 bg-crimson-dark overflow-hidden group">
+              <img src="${img}" alt="${d.city[lang]}" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-crimson-dark/90 text-gold-light text-xs font-semibold border border-gold/60">${d.country[lang]}</span>
+              <button type="button" onclick="openImageModal('${d.id}')" class="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-gold-pale text-crimson-dark text-xs font-bold shadow transition">${t.changeImg}</button>
+              <div class="absolute bottom-3 left-3 right-3 text-white">
+                <h3 class="text-xl font-display font-bold">${d.city[lang]}</h3>
+                <p class="text-xs text-gold-light truncate mt-0.5">📍 ${d.landmark[lang]}</p>
+              </div>
+            </div>
+            <div class="p-4 flex flex-col flex-grow justify-between gap-3">
+              <p class="text-xs text-gray-600 bg-ivory border border-gold/30 rounded-xl p-2.5 leading-relaxed">✦ ${d.note[lang]}</p>
+              <div class="flex items-center justify-between pt-2 border-t border-gold/25">
+                <div>
+                  <div class="text-[11px] text-gray-500">${t.basePriceLbl}</div>
+                  <div class="text-lg font-bold text-crimson">${fmtMoney(d.baseTHB)}</div>
+                </div>
+                <button type="button" onclick="chooseCity('${d.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold ${isSel ? 'gold-btn' : 'crimson-btn'}">${isSel ? t.chosenBtn : t.chooseBtn}</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function chooseCity(id) {
+      selectedCity = destinations.find(d => d.id === id);
+      renderDestinations();
+      updateAllSummaries();
+      goToStep(2);
+    }
+
+    // Image Modal
+    function openImageModal(id) {
+      editingCityId = id;
+      const d = destinations.find(x => x.id === id);
+      document.getElementById('modal-subtitle').textContent = `${d.city[lang]} — ${d.country[lang]}`;
+      document.getElementById('modal-file-input').value = '';
+      document.getElementById('modal-url-input').value = '';
+      const m = document.getElementById('image-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeImageModal() {
+      const m = document.getElementById('image-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      editingCityId = null;
+    }
+    function saveCustomCityImage() {
+      if (!editingCityId) return;
+      const file = document.getElementById('modal-file-input').files[0];
+      const url = document.getElementById('modal-url-input').value.trim();
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          customImages[editingCityId] = e.target.result;
+          renderDestinations(); updateAllSummaries(); closeImageModal();
+          toast(i18n[lang].toastImgUpdated);
+        };
+        reader.readAsDataURL(file);
+      } else if (url) {
+        customImages[editingCityId] = url;
+        renderDestinations(); updateAllSummaries(); closeImageModal();
+        toast(i18n[lang].toastImgUpdated);
+      } else {
+        toast(i18n[lang].toastImgNeed, true);
+      }
+    }
+    function resetCityImage() {
+      if (editingCityId && customImages[editingCityId]) {
+        delete customImages[editingCityId];
+        renderDestinations(); updateAllSummaries();
+      }
+      closeImageModal();
+    }
+
+    // =========================================================================
+    // 6. STEP 2: TRIP TYPE, DATES, SEAT MAP (ROWS 1-10, A-F) & PRICING
+    // =========================================================================
+    function setTripType(type) {
+      tripType = type;
+      updateTripTypeUI();
+      updateAllSummaries();
+    }
+    function updateTripTypeUI() {
+      const r = document.getElementById('trip-round');
+      const o = document.getElementById('trip-oneway');
+      r.className = tripType === 'round'
+        ? 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border bg-crimson text-gold-light border-crimson shadow'
+        : 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border bg-white text-crimson border-gold/50';
+      o.className = tripType === 'oneway'
+        ? 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border bg-crimson text-gold-light border-crimson shadow'
+        : 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border bg-white text-crimson border-gold/50';
+      document.getElementById('return-date-wrap').style.opacity = tripType === 'oneway' ? '0.45' : '1';
+      document.getElementById('in-return').disabled = tripType === 'oneway';
+    }
+
+    function renderSeatMap() {
+      const cols = ['A', 'B', 'C', 'AISLE', 'D', 'E', 'F'];
+      let html = '';
+      for (let r = 1; r <= 10; r++) {
+        html += `<div class="grid grid-cols-7 gap-1.5 items-center text-center">`;
+        cols.forEach(c => {
+          if (c === 'AISLE') {
+            html += `<div class="text-[11px] font-bold text-gray-400">${r}</div>`;
+          } else {
+            const id = `${r}${c}`;
+            const occ = occupiedSeats.has(id);
+            const sel = selectedSeats.has(id);
+            const cls = occ ? 'seat-occupied' : sel ? 'seat-selected' : 'seat-available';
+            html += `<button type="button" ${occ ? 'disabled' : `onclick="toggleSeat('${id}')"`} class="seat-btn py-1.5 rounded-lg text-[11px] font-semibold ${cls}">${id}</button>`;
+          }
+        });
+        html += `</div>`;
+      }
+      document.getElementById('seat-rows-container').innerHTML = html;
+    }
+
+    function toggleSeat(id) {
+      if (selectedSeats.has(id)) {
+        if (selectedSeats.size > 1) {
+          selectedSeats.delete(id);
+          toast(`${i18n[lang].toastSeatRemoved}: ${id}`);
+        }
+      } else {
+        selectedSeats.add(id);
+        toast(`${i18n[lang].toastSeatAdded}: ${id}`);
+      }
+      renderSeatMap();
+      updateAllSummaries();
+    }
+
+    function getDuration() {
+      if (tripType === 'oneway') return { days: 1, nights: 0 };
+      const d1 = document.getElementById('in-depart').value;
+      const d2 = document.getElementById('in-return').value;
+      if (!d1 || !d2) return { days: 5, nights: 4 };
+      const diff = Math.round((new Date(d2) - new Date(d1)) / 86400000);
+      const nights = Math.max(diff, 0);
+      return { days: nights + 1, nights };
+    }
+
+    function calcPricing() {
+      const { days, nights } = getDuration();
+      const seatCount = Math.max(selectedSeats.size, 1);
+      const cabin = document.getElementById('in-cabin').value || 'economy';
+      const cabinUpTHB = { economy: 0, business: 4800, first: 9500 }[cabin] || 0;
+      const baseTHB = (tripType === 'oneway' ? Math.round(selectedCity.baseTHB * 0.65) : selectedCity.baseTHB) * seatCount;
+      const upgradeTHB = cabinUpTHB * seatCount;
+      const daysFeeTHB = (tripType === 'round' && days > 4) ? (days - 4) * 1500 : 0;
+      return { days, nights, seatCount, cabin, baseTHB, upgradeTHB, daysFeeTHB, totalTHB: baseTHB + upgradeTHB + daysFeeTHB };
+    }
+
+    function updateAllSummaries() {
+      const t = i18n[lang];
+      const p = calcPricing();
+      const seatListStr = Array.from(selectedSeats).sort().join(', ') || '-';
+      const dep = document.getElementById('in-depart').value || '-';
+      const ret = tripType === 'oneway' ? t.tripOneway : (document.getElementById('in-return').value || '-');
+      const durStr = tripType === 'oneway' ? t.tripOneway : `${p.days} ${t.daysUnit} / ${p.nights} ${t.nightsUnit}`;
+
+      document.getElementById('hdr-dest-val').textContent = selectedCity.city[lang];
+      document.getElementById('hdr-total-val').textContent = fmtMoney(p.totalTHB);
+
+      document.getElementById('s2-city-val').textContent = `${selectedCity.city[lang]} (${selectedCity.country[lang]})`;
+      document.getElementById('s2-base-val').textContent = fmtMoney(selectedCity.baseTHB);
+      document.getElementById('val-duration').textContent = durStr;
+      document.getElementById('val-seats-list').textContent = seatListStr;
+
+      document.getElementById('pr-base-val').textContent = fmtMoney(p.baseTHB);
+      document.getElementById('pr-cabin-val').textContent = fmtMoney(p.upgradeTHB);
+      document.getElementById('pr-days-val').textContent = fmtMoney(p.daysFeeTHB);
+      document.getElementById('pr-total-val').textContent = fmtMoney(p.totalTHB);
+
+      // Step 3 Summary
+      const sumImg = document.getElementById('sum-city-img');
+      sumImg.src = customImages[selectedCity.id] || selectedCity.image;
+      sumImg.onerror = () => { sumImg.onerror = null; sumImg.src = makeFallbackSVG(selectedCity.city[lang], selectedCity.country[lang]); };
+      document.getElementById('sum-country').textContent = selectedCity.country[lang];
+      document.getElementById('sum-city').textContent = selectedCity.city[lang];
+      document.getElementById('sum-val-dates').textContent = `${dep} → ${ret}`;
+      document.getElementById('sum-val-days').textContent = durStr;
+      document.getElementById('sum-val-cabin').textContent = t.cabinShort[p.cabin];
+      document.getElementById('sum-val-seats').textContent = seatListStr;
+      document.getElementById('sum-val-total').textContent = fmtMoney(p.totalTHB);
+      document.getElementById('qr-amt-val').textContent = fmtMoney(p.totalTHB);
+    }
+
+    function validateAndGoPayment() {
+      const ids = ['in-fullname', 'in-idcard', 'in-passport', 'in-phone', 'in-email', 'in-address'];
+      const missing = ids.some(id => !document.getElementById(id).value.trim());
+      if (missing || selectedSeats.size === 0) {
+        toast(i18n[lang].toastFill, true);
+        return;
+      }
+      goToStep(3);
+    }
+
+    // =========================================================================
+    // 7. STEP 3: PAYMENT METHODS
+    // =========================================================================
+    function selectPayment(method) {
+      selectedPay = method;
+      document.querySelectorAll('.pay-tab').forEach(btn => {
+        btn.className = btn.dataset.pay === method
+          ? 'pay-tab p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1 border-crimson bg-gold-pale text-crimson-dark shadow'
+          : 'pay-tab p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1 border-gold/40 bg-white text-gray-600 hover:border-gold';
+      });
+      ['qr', 'card', 'bank', 'wallet'].forEach(k => {
+        document.getElementById(`pay-panel-${k}`).classList.toggle('hidden', k !== method);
+      });
+    }
+
+    function renderBankList() {
+      document.getElementById('bank-list').innerHTML = banksData.map(b => `
+        <label class="flex items-center gap-3 p-3.5 rounded-xl border ${selectedBank === b.id ? 'border-crimson bg-gold-pale/60' : 'border-gold/40 bg-white'} cursor-pointer">
+          <input type="radio" name="bank-sel" value="${b.id}" ${selectedBank === b.id ? 'checked' : ''} onchange="selectedBank='${b.id}';renderBankList();" class="accent-crimson w-4 h-4" />
+          <div>
+            <div class="font-bold text-sm ${b.color}">${b.name[lang]}</div>
+            <div class="text-xs text-gray-500">${b.acct}</div>
+          </div>
+        </label>`).join('');
+    }
+
+    function startQrCountdown() {
+      if (qrTimer) clearInterval(qrTimer);
+      let secs = 14 * 60 + 59;
+      qrTimer = setInterval(() => {
+        if (secs <= 0) return clearInterval(qrTimer);
+        secs--;
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        document.getElementById('qr-countdown').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function confirmAndIssue() {
+      const p = calcPricing();
+      const ref = 'TRV-' + Math.floor(100000 + Math.random() * 900000);
+      const record = {
+        ref,
+        name: document.getElementById('in-fullname').value.trim(),
+        idcard: document.getElementById('in-idcard').value.trim(),
+        passport: document.getElementById('in-passport').value.trim(),
+        phone: document.getElementById('in-phone').value.trim(),
+        email: document.getElementById('in-email').value.trim(),
+        address: document.getElementById('in-address').value.trim(),
+        cityId: selectedCity.id,
+        depart: document.getElementById('in-depart').value,
+        ret: tripType === 'oneway' ? '-' : document.getElementById('in-return').value,
+        days: p.days,
+        nights: p.nights,
+        cabin: p.cabin,
+        seats: Array.from(selectedSeats).sort(),
+        payMethod: selectedPay,
+        baseTHB: p.baseTHB,
+        extraTHB: p.upgradeTHB + p.daysFeeTHB,
+        totalTHB: p.totalTHB
+      };
+      bookings.unshift(record);
+      activeBooking = record;
+      record.seats.forEach(s => occupiedSeats.add(s));
+      renderSeatMap();
+      toast(i18n[lang].toastPaid);
+      goToStep(4);
+    }
+
+    // =========================================================================
+    // 8. STEP 4: RECEIPT, TICKETS & GOOGLE SHEETS TABLE
+    // =========================================================================
+    function switchDocView(view) {
+      currentDocView = view;
+      ['receipt', 'boarding', 'mobile', 'sheet'].forEach(v => {
+        document.getElementById(`doc-view-${v}`).classList.toggle('hidden', v !== view);
+        document.getElementById(`doc-tab-${v}`).className = v === view
+          ? 'doc-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border bg-crimson text-gold-light border-crimson shadow'
+          : 'doc-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border bg-gold-pale text-crimson-dark border-gold/40 hover:bg-gold-light/50';
+      });
+    }
+
+    function renderDocuments() {
+      const t = i18n[lang];
+      const b = activeBooking;
+      if (!b) return;
+      const cityObj = destinations.find(d => d.id === b.cityId) || selectedCity;
+      const seatsStr = b.seats.join(', ');
+      const extraTHB = b.extraTHB !== undefined ? b.extraTHB : Math.max(b.totalTHB - cityObj.baseTHB * b.seats.length, 0);
+      const baseTHB = b.baseTHB !== undefined ? b.baseTHB : b.totalTHB - extraTHB;
+
+      // Receipt
+      document.getElementById('rc-ref-val').textContent = b.ref;
+      document.getElementById('rc-date-val').textContent = `${t.rcDatePrefix} ${new Date().toLocaleDateString(lang === 'th' ? 'th-TH' : lang === 'zh' ? 'zh-CN' : 'en-US')}`;
+      document.getElementById('rc-v-name').textContent = b.name;
+      document.getElementById('rc-v-id').textContent = b.idcard;
+      document.getElementById('rc-v-pass').textContent = b.passport;
+      document.getElementById('rc-v-phone').textContent = b.phone;
+      document.getElementById('rc-v-email').textContent = b.email;
+      document.getElementById('rc-v-pay').textContent = t.payLabels[b.payMethod] || b.payMethod;
+      document.getElementById('rc-v-addr').textContent = b.address;
+      document.getElementById('rc-row1-detail').textContent = `${cityObj.city[lang]} (${seatsStr})`;
+      document.getElementById('rc-row1-amt').textContent = fmtMoney(baseTHB);
+      document.getElementById('rc-row2-detail').textContent = t.cabinShort[b.cabin];
+      document.getElementById('rc-row2-amt').textContent = fmtMoney(extraTHB);
+      document.getElementById('rc-tot-amt').textContent = fmtMoney(b.totalTHB);
+
+      // Boarding Pass
+      document.getElementById('bp-v-cabin').textContent = t.cabinShort[b.cabin];
+      document.getElementById('bp-v-city').textContent = cityObj.city[lang];
+      document.getElementById('bp-v-country').textContent = cityObj.country[lang];
+      document.getElementById('bp-v-name').textContent = b.name;
+      document.getElementById('bp-v-ref').textContent = b.ref;
+      document.getElementById('bp-v-date').textContent = b.depart;
+      document.getElementById('bp-v-seat').textContent = seatsStr;
+      document.getElementById('bp-stub-ref-val').textContent = b.ref;
+      document.getElementById('bp-stub-seat-val').textContent = seatsStr;
+
+      // Mobile E-Ticket
+      document.getElementById('mb-v-ref').textContent = b.ref;
+      document.getElementById('mb-v-city').textContent = cityObj.city[lang];
+      document.getElementById('mb-v-dates').textContent = `${b.depart} → ${b.ret}`;
+      document.getElementById('mb-v-name').textContent = b.name;
+      document.getElementById('mb-v-seat').textContent = `${seatsStr} (${t.cabinShort[b.cabin]})`;
+      document.getElementById('mb-v-pass').textContent = b.passport;
+      document.getElementById('mobile-svg-qr').innerHTML = makeQRSVG(`ETK:${b.ref}:${seatsStr}`);
+    }
+
+    function renderSheetTable() {
+      const t = i18n[lang];
+      const letters = 'ABCDEFGHIJKLM'.split('');
+      document.getElementById('sheet-thead').innerHTML = `
+        <tr class="bg-gray-100 text-gray-500 text-[11px] text-center">
+          <th class="bg-gray-100 text-gray-500">#</th>
+          ${letters.map(l => `<th class="bg-gray-100 text-gray-500">${l}</th>`).join('')}
+        </tr>
+        <tr>
+          <th></th>
+          ${t.sheetHeaders.map(h => `<th>${h}</th>`).join('')}
+        </tr>`;
+      document.getElementById('sheet-tbody').innerHTML = bookings.map((b, i) => {
+        const cityObj = destinations.find(d => d.id === b.cityId) || selectedCity;
+        const dur = `${b.days} ${t.daysUnit}/${b.nights} ${t.nightsUnit}`;
+        return `
+          <tr class="hover:bg-gold-pale/40">
+            <td class="text-center font-semibold bg-gray-50 text-gray-500">${i + 1}</td>
+            <td class="font-bold text-crimson">${b.ref}</td>
+            <td>${b.name}</td>
+            <td>${b.idcard}</td>
+            <td>${b.passport}</td>
+            <td>${b.phone}</td>
+            <td>${b.email}</td>
+            <td>${cityObj.city[lang]}, ${cityObj.country[lang]}</td>
+            <td>${b.depart}</td>
+            <td>${b.ret}</td>
+            <td>${dur}</td>
+            <td>${t.cabinShort[b.cabin]}</td>
+            <td class="font-semibold">${b.seats.join(', ')}</td>
+            <td class="text-right font-bold text-crimson-dark">${fmtMoney(b.totalTHB)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function copySheetTSV() {
+      const t = i18n[lang];
+      const rows = bookings.map(b => {
+        const cityObj = destinations.find(d => d.id === b.cityId) || selectedCity;
+        return [
+          b.ref, b.name, `'${b.idcard}`, b.passport, b.phone, b.email,
+          `${cityObj.city[lang]} (${cityObj.country[lang]})`, b.depart, b.ret,
+          `${b.days} ${t.daysUnit}/${b.nights} ${t.nightsUnit}`, t.cabinShort[b.cabin],
+          b.seats.join(' '), fmtMoney(b.totalTHB)
+        ].join('\t');
+      });
+      const ta = document.createElement('textarea');
+      ta.value = [t.sheetHeaders.join('\t'), ...rows].join('\n');
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      toast(t.toastCopied);
+    }
+
+    function exportSheetCSV() {
+      const t = i18n[lang];
+      const rows = bookings.map(b => {
+        const cityObj = destinations.find(d => d.id === b.cityId) || selectedCity;
+        return [
+          b.ref, `"${b.name}"`, `"'${b.idcard}"`, `"${b.passport}"`, `"${b.phone}"`, `"${b.email}"`,
+          `"${cityObj.city[lang]}, ${cityObj.country[lang]}"`, b.depart, b.ret,
+          `"${b.days} ${t.daysUnit}/${b.nights} ${t.nightsUnit}"`, `"${t.cabinShort[b.cabin]}"`,
+          `"${b.seats.join(' ')}"`, `"${fmtMoney(b.totalTHB)}"`
+        ].join(',');
+      });
+      const csv = '\uFEFF' + [t.sheetHeaders.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Travel_Bookings_${lang.toUpperCase()}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast(t.toastCsv);
+    }
+
+    // Bind live input listeners
+    function initListeners() {
+      const today = new Date();
+      const dep = new Date(today); dep.setDate(today.getDate() + 7);
+      const ret = new Date(dep); ret.setDate(dep.getDate() + 4);
+      const fmt = d => d.toISOString().split('T')[0];
+      document.getElementById('in-depart').value = fmt(dep);
+      document.getElementById('in-return').value = fmt(ret);
+
+      ['in-depart', 'in-return', 'in-cabin'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateAllSummaries);
+      });
+      document.getElementById('in-card-num').addEventListener('input', e => {
+        const v = e.target.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+        e.target.value = v;
+        document.getElementById('preview-card-num').textContent = v || '•••• •••• •••• ••••';
+      });
+      document.getElementById('in-card-holder').addEventListener('input', e => {
+        document.getElementById('preview-card-holder').textContent = (e.target.value || 'TRAVEL GUEST').toUpperCase();
+      });
+      document.getElementById('in-card-exp').addEventListener('input', e => {
+        let v = e.target.value.replace(/\D/g, '');
+        if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2, 4);
+        e.target.value = v;
+        document.getElementById('preview-card-exp').textContent = v || 'MM/YY';
+      });
+    }
+
+    window.onload = function() {
+      initListeners();
+      setLanguage('th');
+      goToStep(1);
+    };
+  </script>
+</body>
+</html>
